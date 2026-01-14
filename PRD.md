@@ -407,12 +407,12 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 **Description:** As a user, I want to see my pronunciation progress in statistics.
 
 **Acceptance Criteria:**
-- [ ] Average pronunciation score across all words
-- [ ] Number of words practiced with pronunciation
-- [ ] Improvement trend (compare recent vs. older scores)
-- [ ] List of words needing pronunciation practice (low scores)
-- [ ] Typecheck passes
-- [ ] Verify changes work on device/simulator
+- [x] Average pronunciation score across all words
+- [x] Number of words practiced with pronunciation
+- [x] Improvement trend (compare recent vs. older scores)
+- [x] List of words needing pronunciation practice (low scores)
+- [x] Typecheck passes
+- [x] Verify changes work on device/simulator
 
 ## Non-Goals
 

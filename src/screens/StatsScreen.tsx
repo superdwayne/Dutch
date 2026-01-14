@@ -3,7 +3,7 @@ import { ScrollView, Pressable, Dimensions, View, StyleSheet } from 'react-nativ
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Box, Text, VStack, HStack, Heading } from '@gluestack-ui/themed';
-import { BarChart3, BookCheck, Target, Flame, Clock, ChevronRight, Timer, TrendingUp } from 'lucide-react-native';
+import { BarChart3, BookCheck, Target, Flame, Clock, ChevronRight, Timer, TrendingUp, Mic, TrendingDown, Minus, AlertCircle } from 'lucide-react-native';
 import Svg, { Path, Circle, Line, Text as SvgText } from 'react-native-svg';
 import {
   getWordsLearnedCount,
@@ -13,9 +13,13 @@ import {
   getAccuracyByCategory,
   getTimeStats,
   getReviewsPerDay,
+  getPronunciationStats,
+  getWordsNeedingPronunciationPractice,
   type CategoryAccuracy,
   type TimeStats,
   type DailyReviewCount,
+  type PronunciationStats,
+  type WordNeedingPractice,
 } from '../services/database';
 import type { RootStackParamList } from '../navigation/RootNavigator';
 
@@ -250,6 +254,8 @@ export function StatsScreen() {
   const [categoryAccuracies, setCategoryAccuracies] = useState<CategoryAccuracy[]>([]);
   const [timeStats, setTimeStats] = useState<TimeStats | null>(null);
   const [dailyReviews, setDailyReviews] = useState<DailyReviewCount[]>([]);
+  const [pronunciationStats, setPronunciationStats] = useState<PronunciationStats | null>(null);
+  const [wordsNeedingPractice, setWordsNeedingPractice] = useState<WordNeedingPractice[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useFocusEffect(
@@ -257,7 +263,7 @@ export function StatsScreen() {
       async function loadStats() {
         try {
           setIsLoading(true);
-          const [learned, acc, streakCount, dueCount, catAccuracies, timeData, reviewsData] = await Promise.all([
+          const [learned, acc, streakCount, dueCount, catAccuracies, timeData, reviewsData, pronStats, needsPractice] = await Promise.all([
             getWordsLearnedCount(),
             getOverallAccuracy(),
             getDailyStreak(),
@@ -265,6 +271,8 @@ export function StatsScreen() {
             getAccuracyByCategory(),
             getTimeStats(),
             getReviewsPerDay(7),
+            getPronunciationStats(),
+            getWordsNeedingPronunciationPractice(5),
           ]);
           setWordsLearned(learned);
           setAccuracy(acc);
@@ -273,6 +281,8 @@ export function StatsScreen() {
           setCategoryAccuracies(catAccuracies);
           setTimeStats(timeData);
           setDailyReviews(reviewsData);
+          setPronunciationStats(pronStats);
+          setWordsNeedingPractice(needsPractice);
         } catch (error) {
           console.error('Failed to load statistics:', error);
         } finally {
@@ -296,6 +306,26 @@ export function StatsScreen() {
     if (acc >= 60) return 'Keep practicing!';
     if (acc > 0) return 'Room for improvement';
     return 'Start learning to see your stats!';
+  };
+
+  const getTrendInfo = (trend: PronunciationStats['improvementTrend']) => {
+    switch (trend) {
+      case 'improving':
+        return { icon: TrendingUp, color: SUCCESS_COLOR, text: 'Improving' };
+      case 'declining':
+        return { icon: TrendingDown, color: DANGER_COLOR, text: 'Needs work' };
+      case 'stable':
+        return { icon: Minus, color: WARNING_COLOR, text: 'Stable' };
+      default:
+        return { icon: AlertCircle, color: '#9ca3af', text: 'Keep practicing' };
+    }
+  };
+
+  const getPronunciationScoreColor = (score: number): string => {
+    if (score >= 90) return SUCCESS_COLOR;
+    if (score >= 70) return '#84cc16'; // lime
+    if (score >= 50) return WARNING_COLOR;
+    return DANGER_COLOR;
   };
 
   if (isLoading) {
@@ -523,6 +553,151 @@ export function StatsScreen() {
               <Text fontSize="$xs" color="$coolGray400" textAlign="center" marginTop="$2">
                 Daily word reviews
               </Text>
+            </Box>
+          )}
+
+          {/* Pronunciation Statistics */}
+          {pronunciationStats && pronunciationStats.wordsPracticedCount > 0 && (
+            <Box
+              backgroundColor="$white"
+              borderRadius="$xl"
+              padding="$4"
+              shadowColor="$black"
+              shadowOffset={{ width: 0, height: 2 }}
+              shadowOpacity={0.1}
+              shadowRadius={4}
+              sx={{
+                elevation: 2,
+              }}
+            >
+              <HStack alignItems="center" marginBottom="$3">
+                <Mic size={18} color={PRIMARY_COLOR} />
+                <Text fontSize="$md" fontWeight="$semibold" color="$coolGray900" marginLeft="$2">
+                  Pronunciation Progress
+                </Text>
+              </HStack>
+
+              <VStack space="md">
+                {/* Average Score and Words Practiced */}
+                <HStack space="md">
+                  <Box
+                    flex={1}
+                    backgroundColor="$coolGray50"
+                    borderRadius="$lg"
+                    padding="$3"
+                    alignItems="center"
+                  >
+                    <Text
+                      fontSize="$2xl"
+                      fontWeight="$bold"
+                      color={pronunciationStats.averageScore !== null
+                        ? getPronunciationScoreColor(pronunciationStats.averageScore)
+                        : '$coolGray500'}
+                    >
+                      {pronunciationStats.averageScore !== null ? `${pronunciationStats.averageScore}%` : '-'}
+                    </Text>
+                    <Text fontSize="$2xs" color="$coolGray500" textAlign="center">
+                      Avg Score
+                    </Text>
+                  </Box>
+                  <Box
+                    flex={1}
+                    backgroundColor="$coolGray50"
+                    borderRadius="$lg"
+                    padding="$3"
+                    alignItems="center"
+                  >
+                    <Text fontSize="$2xl" fontWeight="$bold" color={PRIMARY_COLOR}>
+                      {pronunciationStats.wordsPracticedCount}
+                    </Text>
+                    <Text fontSize="$2xs" color="$coolGray500" textAlign="center">
+                      Words Practiced
+                    </Text>
+                  </Box>
+                </HStack>
+
+                {/* Improvement Trend */}
+                {(() => {
+                  const trendInfo = getTrendInfo(pronunciationStats.improvementTrend);
+                  const TrendIcon = trendInfo.icon;
+                  return (
+                    <Box
+                      backgroundColor="$coolGray50"
+                      borderRadius="$lg"
+                      padding="$3"
+                    >
+                      <HStack alignItems="center" justifyContent="space-between">
+                        <HStack alignItems="center" space="sm">
+                          <TrendIcon size={20} color={trendInfo.color} />
+                          <Text fontSize="$sm" fontWeight="$medium" color="$coolGray700">
+                            Trend: {trendInfo.text}
+                          </Text>
+                        </HStack>
+                        {pronunciationStats.recentAverageScore !== null && pronunciationStats.olderAverageScore !== null && (
+                          <Text fontSize="$xs" color="$coolGray500">
+                            {pronunciationStats.olderAverageScore}% → {pronunciationStats.recentAverageScore}%
+                          </Text>
+                        )}
+                      </HStack>
+                      {pronunciationStats.improvementTrend === 'insufficient_data' && (
+                        <Text fontSize="$2xs" color="$coolGray400" marginTop="$1">
+                          Practice more to see your improvement trend
+                        </Text>
+                      )}
+                    </Box>
+                  );
+                })()}
+
+                {/* Words Needing Practice */}
+                {wordsNeedingPractice.length > 0 && (
+                  <Box>
+                    <Text fontSize="$sm" fontWeight="$medium" color="$coolGray700" marginBottom="$2">
+                      Words Needing Practice
+                    </Text>
+                    <VStack space="sm">
+                      {wordsNeedingPractice.map((word) => (
+                        <Pressable
+                          key={word.wordId}
+                          onPress={() => navigation.navigate('WordDetail', { wordId: word.wordId })}
+                        >
+                          {({ pressed }) => (
+                            <Box
+                              backgroundColor={pressed ? '$coolGray100' : '$coolGray50'}
+                              borderRadius="$lg"
+                              padding="$3"
+                              flexDirection="row"
+                              justifyContent="space-between"
+                              alignItems="center"
+                            >
+                              <VStack flex={1}>
+                                <Text fontSize="$sm" fontWeight="$medium" color="$coolGray800">
+                                  {word.dutch}
+                                </Text>
+                                <Text fontSize="$xs" color="$coolGray500">
+                                  {word.english}
+                                </Text>
+                              </VStack>
+                              <HStack alignItems="center" space="sm">
+                                <Box
+                                  backgroundColor={getPronunciationScoreColor(word.averageScore)}
+                                  borderRadius="$full"
+                                  paddingHorizontal="$2"
+                                  paddingVertical="$1"
+                                >
+                                  <Text fontSize="$xs" fontWeight="$bold" color="$white">
+                                    {word.averageScore}%
+                                  </Text>
+                                </Box>
+                                <ChevronRight size={16} color="#9ca3af" />
+                              </HStack>
+                            </Box>
+                          )}
+                        </Pressable>
+                      ))}
+                    </VStack>
+                  </Box>
+                )}
+              </VStack>
             </Box>
           )}
 

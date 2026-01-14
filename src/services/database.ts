@@ -1318,3 +1318,134 @@ export async function getExternalRecordingsWithStatus(): Promise<RecordingWithTr
     transcriptId: row.transcript_id,
   }));
 }
+
+/**
+ * Pronunciation statistics data
+ */
+export interface PronunciationStats {
+  averageScore: number | null;
+  wordsPracticedCount: number;
+  improvementTrend: 'improving' | 'declining' | 'stable' | 'insufficient_data';
+  recentAverageScore: number | null;
+  olderAverageScore: number | null;
+}
+
+/**
+ * Word needing pronunciation practice (low score)
+ */
+export interface WordNeedingPractice {
+  wordId: number;
+  dutch: string;
+  english: string;
+  averageScore: number;
+  attemptCount: number;
+}
+
+/**
+ * Get overall pronunciation statistics
+ * @returns Pronunciation stats including average score, count, and improvement trend
+ */
+export async function getPronunciationStats(): Promise<PronunciationStats> {
+  const database = await getDatabase();
+
+  // Get overall average score and count of words practiced
+  const overallRow = await database.getFirstAsync<{ avg_score: number | null; word_count: number }>(
+    `SELECT AVG(ps.score) as avg_score, COUNT(DISTINCT ps.word_id) as word_count
+     FROM pronunciation_scores ps`
+  );
+
+  const averageScore = overallRow?.avg_score !== null && overallRow?.avg_score !== undefined
+    ? Math.round(overallRow.avg_score)
+    : null;
+  const wordsPracticedCount = overallRow?.word_count ?? 0;
+
+  // Get recent scores (last 7 days) vs older scores for trend
+  const now = new Date();
+  const sevenDaysAgo = new Date(now);
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+  const sevenDaysAgoStr = sevenDaysAgo.toISOString();
+
+  const recentRow = await database.getFirstAsync<{ avg_score: number | null; count: number }>(
+    `SELECT AVG(score) as avg_score, COUNT(*) as count
+     FROM pronunciation_scores
+     WHERE created_at >= ?`,
+    [sevenDaysAgoStr]
+  );
+
+  const olderRow = await database.getFirstAsync<{ avg_score: number | null; count: number }>(
+    `SELECT AVG(score) as avg_score, COUNT(*) as count
+     FROM pronunciation_scores
+     WHERE created_at < ?`,
+    [sevenDaysAgoStr]
+  );
+
+  const recentAverageScore = recentRow?.avg_score !== null && recentRow?.avg_score !== undefined
+    ? Math.round(recentRow.avg_score)
+    : null;
+  const olderAverageScore = olderRow?.avg_score !== null && olderRow?.avg_score !== undefined
+    ? Math.round(olderRow.avg_score)
+    : null;
+
+  // Determine improvement trend
+  let improvementTrend: PronunciationStats['improvementTrend'] = 'insufficient_data';
+  const recentCount = recentRow?.count ?? 0;
+  const olderCount = olderRow?.count ?? 0;
+
+  if (recentCount >= 3 && olderCount >= 3 && recentAverageScore !== null && olderAverageScore !== null) {
+    const diff = recentAverageScore - olderAverageScore;
+    if (diff >= 5) {
+      improvementTrend = 'improving';
+    } else if (diff <= -5) {
+      improvementTrend = 'declining';
+    } else {
+      improvementTrend = 'stable';
+    }
+  }
+
+  return {
+    averageScore,
+    wordsPracticedCount,
+    improvementTrend,
+    recentAverageScore,
+    olderAverageScore,
+  };
+}
+
+/**
+ * Get words that need pronunciation practice (lowest average scores)
+ * @param limit Maximum number of words to return (default 5)
+ * @returns Array of words with low pronunciation scores
+ */
+export async function getWordsNeedingPronunciationPractice(limit: number = 5): Promise<WordNeedingPractice[]> {
+  const database = await getDatabase();
+
+  const rows = await database.getAllAsync<{
+    word_id: number;
+    dutch: string;
+    english: string;
+    avg_score: number;
+    attempt_count: number;
+  }>(
+    `SELECT
+       ps.word_id,
+       w.dutch,
+       w.english,
+       AVG(ps.score) as avg_score,
+       COUNT(ps.id) as attempt_count
+     FROM pronunciation_scores ps
+     INNER JOIN words w ON ps.word_id = w.id
+     GROUP BY ps.word_id
+     HAVING avg_score < 70
+     ORDER BY avg_score ASC
+     LIMIT ?`,
+    [limit]
+  );
+
+  return rows.map(row => ({
+    wordId: row.word_id,
+    dutch: row.dutch,
+    english: row.english,
+    averageScore: Math.round(row.avg_score),
+    attemptCount: row.attempt_count,
+  }));
+}

@@ -841,3 +841,25 @@
   - Delete cascade: recordings table has ON DELETE CASCADE for transcripts
   - useFocusEffect reloads data when navigating back to the screen
 ---
+
+## Iteration 45 - Add pronunciation statistics to dashboard (US-035)
+- Added pronunciation statistics section to StatsScreen:
+  - Average pronunciation score across all words
+  - Number of words practiced with pronunciation
+  - Improvement trend comparing recent (7 days) vs. older scores
+  - List of words needing practice (average score < 70%)
+- Added database functions to src/services/database.ts:
+  - getPronunciationStats(): returns average score, words practiced count, and improvement trend
+  - getWordsNeedingPronunciationPractice(): returns words with low scores sorted by lowest first
+  - PronunciationStats and WordNeedingPractice interfaces
+- Trend detection: requires 3+ scores in both periods, ±5% threshold for improving/declining
+- Color-coded score display with getPronunciationScoreColor()
+- Tappable word items navigate to WordDetail screen
+- Files changed: src/services/database.ts, src/screens/StatsScreen.tsx, PRD.md
+- Learnings for future iterations:
+  - Use HAVING clause in SQL to filter grouped results (e.g., avg_score < 70)
+  - AVG(score) returns null if no rows, must handle with null checks
+  - Trend icons: TrendingUp (improving), TrendingDown (declining), Minus (stable), AlertCircle (insufficient data)
+  - Use IIFE for inline logic in JSX: {(() => { ... })()}
+  - Pronunciation stats section only shows if wordsPracticedCount > 0
+---
