@@ -28,7 +28,7 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 - [x] Install Lucide React Native for icons
 - [x] Install React Native Reanimated for animations
 - [x] Configure React Navigation with bottom tabs
-- [ ] Set up folder structure (screens, components, services, hooks, types, constants)
+- [x] Set up folder structure (screens, components, services, hooks, types, constants)
 - [ ] Configure dark mode theming support
 - [ ] Typecheck passes
 
