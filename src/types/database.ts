@@ -71,12 +71,23 @@ export interface Recording {
 export type NewRecording = Omit<Recording, 'id' | 'created_at'>;
 
 /**
+ * A timestamped segment of a transcript
+ */
+export interface TranscriptSegment {
+  text: string;
+  startTimeMs: number;
+  endTimeMs: number;
+  confidence: number;
+}
+
+/**
  * Transcript of an audio recording
  */
 export interface Transcript {
   id: number;
   recording_id: number;
   full_text: string;
+  segments_json: string; // JSON array of TranscriptSegment
   language: string; // e.g., 'nl' for Dutch
   created_at: string; // ISO datetime string
 }

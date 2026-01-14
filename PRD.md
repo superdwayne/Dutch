@@ -339,12 +339,12 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 **Description:** As a developer, I need to transcribe uploaded audio files to text.
 
 **Acceptance Criteria:**
-- [ ] Integrate transcription API (Google Cloud Speech-to-Text or Whisper)
-- [ ] Support Dutch language transcription
-- [ ] Handle longer audio files (up to 30 minutes)
-- [ ] Return timestamped transcript segments
-- [ ] Save transcript to transcripts table
-- [ ] Typecheck passes
+- [x] Integrate transcription API (Google Cloud Speech-to-Text or Whisper)
+- [x] Support Dutch language transcription
+- [x] Handle longer audio files (up to 30 minutes)
+- [x] Return timestamped transcript segments
+- [x] Save transcript to transcripts table
+- [x] Typecheck passes
 
 ### US-030: Build transcript viewer screen
 **Description:** As a user, I want to view transcripts so I can read along with the audio.

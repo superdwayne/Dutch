@@ -160,11 +160,19 @@ export async function initializeDatabase(): Promise<void> {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       recording_id INTEGER NOT NULL UNIQUE,
       full_text TEXT NOT NULL,
+      segments_json TEXT NOT NULL DEFAULT '[]',
       language TEXT NOT NULL DEFAULT 'nl',
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       FOREIGN KEY (recording_id) REFERENCES recordings(id) ON DELETE CASCADE
     );
   `);
+
+  // Add segments_json column if it doesn't exist (migration for existing databases)
+  try {
+    await database.execAsync(`ALTER TABLE transcripts ADD COLUMN segments_json TEXT NOT NULL DEFAULT '[]'`);
+  } catch {
+    // Column already exists, ignore
+  }
 
   // Create index on recording_id for transcript lookups
   await database.execAsync(`
@@ -1169,4 +1177,124 @@ export async function getAveragePronunciationScore(wordId: number): Promise<numb
   }
 
   return Math.round(row.avg_score);
+}
+
+/**
+ * Insert a new transcript for a recording
+ * @param transcript Transcript data to insert
+ * @returns The ID of the inserted transcript
+ */
+export async function insertTranscript(transcript: NewTranscript): Promise<number> {
+  const database = await getDatabase();
+
+  const result = await database.runAsync(
+    `INSERT INTO transcripts (recording_id, full_text, segments_json, language)
+     VALUES (?, ?, ?, ?)`,
+    [transcript.recording_id, transcript.full_text, transcript.segments_json, transcript.language]
+  );
+
+  return result.lastInsertRowId;
+}
+
+/**
+ * Get transcript for a recording
+ * @param recordingId The recording ID to get the transcript for
+ * @returns The transcript, or null if none exists
+ */
+export async function getTranscriptByRecordingId(recordingId: number): Promise<Transcript | null> {
+  const database = await getDatabase();
+
+  const row = await database.getFirstAsync<Transcript>(
+    `SELECT id, recording_id, full_text, segments_json, language, created_at
+     FROM transcripts
+     WHERE recording_id = ?`,
+    [recordingId]
+  );
+
+  return row || null;
+}
+
+/**
+ * Update an existing transcript
+ * @param transcriptId The transcript ID to update
+ * @param fullText The new full text
+ */
+export async function updateTranscript(transcriptId: number, fullText: string): Promise<void> {
+  const database = await getDatabase();
+
+  await database.runAsync(
+    `UPDATE transcripts SET full_text = ? WHERE id = ?`,
+    [fullText, transcriptId]
+  );
+}
+
+/**
+ * Delete a transcript by ID
+ * @param transcriptId The transcript ID to delete
+ */
+export async function deleteTranscript(transcriptId: number): Promise<void> {
+  const database = await getDatabase();
+
+  await database.runAsync('DELETE FROM transcripts WHERE id = ?', [transcriptId]);
+}
+
+/**
+ * Get a recording by ID
+ * @param recordingId The recording ID to get
+ * @returns The recording, or null if not found
+ */
+export async function getRecordingById(recordingId: number): Promise<Recording | null> {
+  const database = await getDatabase();
+
+  const row = await database.getFirstAsync<Recording>(
+    `SELECT id, file_path, duration_ms, type, word_id, title, description, original_filename, created_at
+     FROM recordings
+     WHERE id = ?`,
+    [recordingId]
+  );
+
+  return row || null;
+}
+
+/**
+ * Delete a recording by ID
+ * @param recordingId The recording ID to delete
+ */
+export async function deleteRecording(recordingId: number): Promise<void> {
+  const database = await getDatabase();
+
+  await database.runAsync('DELETE FROM recordings WHERE id = ?', [recordingId]);
+}
+
+/**
+ * Recording with transcript status
+ */
+export interface RecordingWithTranscriptStatus extends Recording {
+  hasTranscript: boolean;
+  transcriptId: number | null;
+}
+
+/**
+ * Get external recordings with transcript status
+ * @returns Array of external recordings with their transcript status
+ */
+export async function getExternalRecordingsWithStatus(): Promise<RecordingWithTranscriptStatus[]> {
+  const database = await getDatabase();
+
+  const rows = await database.getAllAsync<RecordingWithTranscriptStatus & { transcript_id: number | null }>(
+    `SELECT
+       r.id, r.file_path, r.duration_ms, r.type, r.word_id, r.title, r.description, r.original_filename, r.created_at,
+       CASE WHEN t.id IS NOT NULL THEN 1 ELSE 0 END as hasTranscript,
+       t.id as transcript_id
+     FROM recordings r
+     LEFT JOIN transcripts t ON r.id = t.recording_id
+     WHERE r.type = 'external'
+     ORDER BY r.created_at DESC`
+  );
+
+  return rows.map(row => ({
+    ...row,
+    hasTranscript: Boolean(row.hasTranscript),
+    transcriptId: row.transcript_id,
+  }));
 }
