@@ -4,7 +4,7 @@ import { WordListScreen, AddWordScreen } from '../screens';
 
 export type RootStackParamList = {
   MainTabs: undefined;
-  WordList: undefined;
+  WordList: { category?: string } | undefined;
   AddWord: undefined;
 };
 

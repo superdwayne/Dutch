@@ -624,3 +624,40 @@ export async function getOverallAccuracy(): Promise<number> {
 
   return Math.round((row.correct / row.total) * 100);
 }
+
+/**
+ * Category accuracy data
+ */
+export interface CategoryAccuracy {
+  category: string;
+  accuracy: number;
+  totalReviews: number;
+  correctReviews: number;
+}
+
+/**
+ * Get accuracy breakdown by category
+ * Returns categories sorted by accuracy (lowest first - weak areas)
+ */
+export async function getAccuracyByCategory(): Promise<CategoryAccuracy[]> {
+  const database = await getDatabase();
+
+  const rows = await database.getAllAsync<{
+    category: string;
+    total: number;
+    correct: number;
+  }>(
+    `SELECT w.category, COUNT(rh.id) as total, SUM(rh.correct) as correct
+     FROM words w
+     INNER JOIN review_history rh ON w.id = rh.word_id
+     GROUP BY w.category
+     ORDER BY (CAST(SUM(rh.correct) AS REAL) / COUNT(rh.id)) ASC`
+  );
+
+  return rows.map(row => ({
+    category: row.category,
+    accuracy: row.total > 0 ? Math.round((row.correct / row.total) * 100) : 0,
+    totalReviews: row.total,
+    correctReviews: row.correct ?? 0,
+  }));
+}

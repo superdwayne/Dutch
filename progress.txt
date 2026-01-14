@@ -413,3 +413,25 @@
   - Color-coded progress bar: green (>=80%), orange (>=60%), red (<60%)
   - Empty state helps guide users who haven't started learning yet
 ---
+
+## Iteration 26 - Add accuracy breakdown by category (US-016)
+- Added getAccuracyByCategory() function to database.ts with CategoryAccuracy interface
+- Query joins words with review_history, groups by category, sorts by accuracy ASC (weak areas first)
+- Updated StatsScreen to display category accuracy section:
+  - Each category shows name, accuracy percentage, and visual progress bar
+  - Progress bar color-coded (green/orange/red based on percentage thresholds)
+  - Shows correct/total review count
+  - Pressable to navigate to WordList filtered by that category
+- Updated RootNavigator to accept optional category param for WordList screen
+- Updated WordListScreen to:
+  - Accept category param via useRoute
+  - Set initial selectedCategory from route params
+  - useEffect to update selectedCategory when route params change
+- Files changed: src/services/database.ts, src/screens/StatsScreen.tsx, src/screens/WordListScreen.tsx, src/navigation/RootNavigator.tsx, PRD.md
+- Learnings for future iterations:
+  - Use CAST(SUM(correct) AS REAL) / COUNT(*) for proper decimal division in SQLite
+  - RootStackParamList can use `{ category?: string } | undefined` for optional params
+  - Use RouteProp<ParamList, 'ScreenName'> type for accessing route.params
+  - useEffect watching route.params updates state when navigating with different params
+  - ChevronRight icon indicates tappable items navigating to detail views
+---

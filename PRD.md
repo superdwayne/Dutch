@@ -190,12 +190,12 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 **Description:** As a user, I want to see accuracy per category so I know my weak areas.
 
 **Acceptance Criteria:**
-- [ ] List each category with accuracy percentage
-- [ ] Visual bar showing relative performance
-- [ ] Sort by lowest accuracy (weak areas first)
-- [ ] Tap category to filter word list to that category
-- [ ] Typecheck passes
-- [ ] Verify changes work on device/simulator
+- [x] List each category with accuracy percentage
+- [x] Visual bar showing relative performance
+- [x] Sort by lowest accuracy (weak areas first)
+- [x] Tap category to filter word list to that category
+- [x] Typecheck passes
+- [x] Verify changes work on device/simulator
 
 ### US-017: Add time-based statistics
 **Description:** As a user, I want to see time spent learning so I can track my study habits.

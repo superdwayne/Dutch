@@ -1,7 +1,8 @@
-import { useCallback, useState, useMemo } from 'react';
+import { useCallback, useState, useMemo, useEffect } from 'react';
 import { FlatList, Pressable, TextInput, StyleSheet } from 'react-native';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { RouteProp } from '@react-navigation/native';
 import { Box, Text, VStack, HStack, Heading } from '@gluestack-ui/themed';
 import { Search, ChevronDown, Star, X, Plus } from 'lucide-react-native';
 import { getWords, getCategories } from '../services/database';
@@ -149,15 +150,25 @@ function CategoryDropdown({
 }
 
 type WordListNavigationProp = NativeStackNavigationProp<RootStackParamList, 'WordList'>;
+type WordListRouteProp = RouteProp<RootStackParamList, 'WordList'>;
 
 export function WordListScreen() {
   const navigation = useNavigation<WordListNavigationProp>();
+  const route = useRoute<WordListRouteProp>();
+  const initialCategory = route.params?.category ?? 'All';
   const [words, setWords] = useState<Word[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
-  const [selectedCategory, setSelectedCategory] = useState('All');
+  const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [searchQuery, setSearchQuery] = useState('');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+
+  // Update selected category when route params change
+  useEffect(() => {
+    if (route.params?.category) {
+      setSelectedCategory(route.params.category);
+    }
+  }, [route.params?.category]);
 
   useFocusEffect(
     useCallback(() => {
