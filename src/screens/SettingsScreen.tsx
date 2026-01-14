@@ -1,7 +1,7 @@
 import React, { useState, useCallback } from 'react';
-import { ScrollView, Switch, Alert, Platform, StyleSheet, Pressable } from 'react-native';
+import { ScrollView, Switch, Alert, Platform, StyleSheet, Pressable, TextInput } from 'react-native';
 import { Box, Text, VStack, HStack, Divider } from '@gluestack-ui/themed';
-import { Bell, Clock, ChevronRight, Info, Hash, RotateCcw } from 'lucide-react-native';
+import { Bell, Clock, ChevronRight, Info, Hash, RotateCcw, Key, Check, X } from 'lucide-react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import {
@@ -20,6 +20,7 @@ import {
   type QuizLength,
 } from '../services/settings';
 import { resetAllProgress } from '../services/database';
+import { hasApiKey, saveApiKey, deleteApiKey } from '../services/speechToText';
 
 export function SettingsScreen() {
   const [reminderEnabled, setReminderEnabled] = useState(false);
@@ -29,6 +30,12 @@ export function SettingsScreen() {
   const [quizLength, setQuizLength] = useState<QuizLength>(10);
   const [showQuizLengthPicker, setShowQuizLengthPicker] = useState(false);
   const [loading, setLoading] = useState(true);
+
+  // API Key state
+  const [hasStoredApiKey, setHasStoredApiKey] = useState(false);
+  const [showApiKeyInput, setShowApiKeyInput] = useState(false);
+  const [apiKeyInput, setApiKeyInput] = useState('');
+  const [savingApiKey, setSavingApiKey] = useState(false);
 
   const appVersion = getAppVersion();
 
@@ -41,15 +48,17 @@ export function SettingsScreen() {
 
   const loadSettings = async () => {
     try {
-      const [reminderSettings, savedQuizLength] = await Promise.all([
+      const [reminderSettings, savedQuizLength, apiKeyConfigured] = await Promise.all([
         getReminderSettings(),
         getQuizLength(),
+        hasApiKey(),
       ]);
 
       setReminderEnabled(reminderSettings.enabled);
       setReminderHour(reminderSettings.hour);
       setReminderMinute(reminderSettings.minute);
       setQuizLength(savedQuizLength);
+      setHasStoredApiKey(apiKeyConfigured);
     } catch (error) {
       console.error('Failed to load settings:', error);
     } finally {
@@ -164,6 +173,60 @@ export function SettingsScreen() {
         },
       ]
     );
+  };
+
+  const handleSaveApiKey = async () => {
+    const trimmedKey = apiKeyInput.trim();
+    if (!trimmedKey) {
+      Alert.alert('Error', 'Please enter an API key.');
+      return;
+    }
+
+    setSavingApiKey(true);
+    try {
+      await saveApiKey(trimmedKey);
+      setHasStoredApiKey(true);
+      setShowApiKeyInput(false);
+      setApiKeyInput('');
+      Alert.alert('Success', 'API key saved successfully.');
+    } catch (error) {
+      console.error('Failed to save API key:', error);
+      Alert.alert('Error', 'Failed to save API key. Please try again.');
+    } finally {
+      setSavingApiKey(false);
+    }
+  };
+
+  const handleDeleteApiKey = () => {
+    Alert.alert(
+      'Remove API Key',
+      'Are you sure you want to remove your Google Cloud Speech API key? Pronunciation feedback will be disabled.',
+      [
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
+        {
+          text: 'Remove',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await deleteApiKey();
+              setHasStoredApiKey(false);
+              Alert.alert('Success', 'API key removed.');
+            } catch (error) {
+              console.error('Failed to delete API key:', error);
+              Alert.alert('Error', 'Failed to remove API key. Please try again.');
+            }
+          },
+        },
+      ]
+    );
+  };
+
+  const handleCancelApiKeyInput = () => {
+    setShowApiKeyInput(false);
+    setApiKeyInput('');
   };
 
   if (loading) {
@@ -332,6 +395,116 @@ export function SettingsScreen() {
           )}
         </Box>
 
+        {/* Speech Recognition Section */}
+        <Box bg="$white" borderRadius="$lg" overflow="hidden" mb="$6">
+          <Box px="$4" py="$3" bg="$coolGray100">
+            <Text fontSize="$sm" fontWeight="$semibold" color="$coolGray600" textTransform="uppercase">
+              Pronunciation Feedback
+            </Text>
+          </Box>
+
+          {/* API Key Status */}
+          <Pressable onPress={() => !hasStoredApiKey && setShowApiKeyInput(true)}>
+            <Box px="$4" py="$4" borderBottomWidth={showApiKeyInput ? 1 : 0} borderBottomColor="$coolGray100">
+              <HStack justifyContent="space-between" alignItems="center">
+                <HStack space="md" alignItems="center" flex={1}>
+                  <Box
+                    w="$10"
+                    h="$10"
+                    borderRadius="$full"
+                    bg={hasStoredApiKey ? '$green100' : '$amber100'}
+                    justifyContent="center"
+                    alignItems="center"
+                  >
+                    <Key size={20} color={hasStoredApiKey ? '#16a34a' : '#d97706'} />
+                  </Box>
+                  <VStack flex={1}>
+                    <Text fontSize="$md" fontWeight="$medium" color="$coolGray900">
+                      Google Cloud Speech API
+                    </Text>
+                    <Text fontSize="$sm" color={hasStoredApiKey ? '$green600' : '$amber600'}>
+                      {hasStoredApiKey ? 'API key configured' : 'Not configured'}
+                    </Text>
+                  </VStack>
+                </HStack>
+                {hasStoredApiKey ? (
+                  <Pressable onPress={handleDeleteApiKey}>
+                    <Box px="$3" py="$1" borderRadius="$md" bg="$red100">
+                      <Text fontSize="$xs" fontWeight="$medium" color="$red600">
+                        Remove
+                      </Text>
+                    </Box>
+                  </Pressable>
+                ) : (
+                  <ChevronRight size={20} color="#9ca3af" />
+                )}
+              </HStack>
+            </Box>
+          </Pressable>
+
+          {/* API Key Input */}
+          {showApiKeyInput && (
+            <Box px="$4" py="$4">
+              <VStack space="md">
+                <Text fontSize="$sm" color="$coolGray600">
+                  Enter your Google Cloud Speech-to-Text API key to enable pronunciation feedback.
+                </Text>
+                <TextInput
+                  style={styles.apiKeyInput}
+                  placeholder="Enter API key..."
+                  placeholderTextColor="#9ca3af"
+                  value={apiKeyInput}
+                  onChangeText={setApiKeyInput}
+                  secureTextEntry
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                />
+                <HStack space="sm" justifyContent="flex-end">
+                  <Pressable onPress={handleCancelApiKeyInput} disabled={savingApiKey}>
+                    <Box
+                      px="$4"
+                      py="$2"
+                      borderRadius="$md"
+                      bg="$coolGray100"
+                      flexDirection="row"
+                      alignItems="center"
+                    >
+                      <X size={16} color="#6b7280" />
+                      <Text fontSize="$sm" color="$coolGray600" ml="$1">
+                        Cancel
+                      </Text>
+                    </Box>
+                  </Pressable>
+                  <Pressable onPress={handleSaveApiKey} disabled={savingApiKey || !apiKeyInput.trim()}>
+                    <Box
+                      px="$4"
+                      py="$2"
+                      borderRadius="$md"
+                      bg={apiKeyInput.trim() ? '$indigo500' : '$coolGray300'}
+                      flexDirection="row"
+                      alignItems="center"
+                      opacity={savingApiKey ? 0.5 : 1}
+                    >
+                      <Check size={16} color="#ffffff" />
+                      <Text fontSize="$sm" color="$white" ml="$1">
+                        {savingApiKey ? 'Saving...' : 'Save'}
+                      </Text>
+                    </Box>
+                  </Pressable>
+                </HStack>
+              </VStack>
+            </Box>
+          )}
+        </Box>
+
+        {/* API Key Info Note */}
+        <HStack space="sm" alignItems="flex-start" px="$2" mb="$6">
+          <Info size={16} color="#6b7280" />
+          <Text fontSize="$sm" color="$coolGray500" flex={1}>
+            An API key is required for AI-powered pronunciation feedback. Get one from Google Cloud Console.
+          </Text>
+        </HStack>
+
         {/* Data Section */}
         <Box bg="$white" borderRadius="$lg" overflow="hidden" mb="$6">
           <Box px="$4" py="$3" bg="$coolGray100">
@@ -408,5 +581,15 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f9fafb',
+  },
+  apiKeyInput: {
+    borderWidth: 1,
+    borderColor: '#d1d5db',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 14,
+    color: '#1f2937',
+    backgroundColor: '#ffffff',
   },
 });

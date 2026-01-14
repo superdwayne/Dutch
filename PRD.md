@@ -294,11 +294,11 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 **Description:** As a developer, I need to convert user recordings to text for comparison.
 
 **Acceptance Criteria:**
-- [ ] Integrate speech recognition API (Google Cloud Speech or Azure Speech)
-- [ ] Configure for Dutch language (nl-NL)
-- [ ] Service function that takes audio file and returns transcribed text
-- [ ] Handle API errors gracefully with user feedback
-- [ ] Typecheck passes
+- [x] Integrate speech recognition API (Google Cloud Speech or Azure Speech)
+- [x] Configure for Dutch language (nl-NL)
+- [x] Service function that takes audio file and returns transcribed text
+- [x] Handle API errors gracefully with user feedback
+- [x] Typecheck passes
 
 ### US-026: Implement AI pronunciation scoring
 **Description:** As a user, I want AI feedback on my pronunciation so I know how to improve.
