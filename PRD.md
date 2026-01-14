@@ -373,13 +373,13 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 **Description:** As a user, I want to automatically add new words from transcripts to my word list.
 
 **Acceptance Criteria:**
-- [ ] "Extract New Words" button on transcript screen
-- [ ] List unknown words with frequency count
-- [ ] Auto-fetch English translations via translation API
-- [ ] Checkboxes to select which words to add
-- [ ] "Add Selected" saves words with category "From Audio"
-- [ ] Typecheck passes
-- [ ] Verify changes work on device/simulator
+- [x] "Extract New Words" button on transcript screen
+- [x] List unknown words with frequency count
+- [x] Auto-fetch English translations via translation API
+- [x] Checkboxes to select which words to add
+- [x] "Add Selected" saves words with category "From Audio"
+- [x] Typecheck passes
+- [x] Verify changes work on device/simulator
 
 ### US-033: Integrate translation API for vocabulary extraction
 **Description:** As a developer, I need to auto-translate Dutch words to English for vocabulary extraction.

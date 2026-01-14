@@ -1,19 +1,21 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { ScrollView, Pressable, ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ScrollView, Pressable, ActivityIndicator, StyleSheet, View, Modal, FlatList, Alert } from 'react-native';
 import { Box, Text, VStack, HStack, Heading } from '@gluestack-ui/themed';
-import { Play, Pause, FileText, AlertCircle, BookOpen, Eye } from 'lucide-react-native';
+import { Play, Pause, FileText, AlertCircle, BookOpen, Eye, Download, X, Check, Plus } from 'lucide-react-native';
 import { Audio, AVPlaybackStatus } from 'expo-av';
 import { useRoute, RouteProp, useFocusEffect } from '@react-navigation/native';
 import type { RootStackParamList } from '../navigation/RootNavigator';
-import { getRecordingById, getTranscriptByRecordingId, getAllDutchWordsSet } from '../services/database';
+import { getRecordingById, getTranscriptByRecordingId, getAllDutchWordsSet, insertWord, wordExists } from '../services/database';
 import {
   parseAndClassifyText,
   calculateHighlightStats,
   getTokenColor,
+  extractUnknownWords,
   type TextToken,
   type HighlightStats,
+  type ExtractedWord,
 } from '../services/wordHighlighting';
-import type { Recording, Transcript, TranscriptSegment } from '../types/database';
+import type { Recording, Transcript, TranscriptSegment, NewWord } from '../types/database';
 
 type TranscriptViewerRouteProp = RouteProp<RootStackParamList, 'TranscriptViewer'>;
 
@@ -48,6 +50,12 @@ export function TranscriptViewerScreen() {
   // Word highlighting state
   const [knownWordsSet, setKnownWordsSet] = useState<Set<string>>(new Set());
   const [highlightingEnabled, setHighlightingEnabled] = useState(true);
+
+  // Extract words modal state
+  const [extractModalVisible, setExtractModalVisible] = useState(false);
+  const [extractedWords, setExtractedWords] = useState<ExtractedWord[]>([]);
+  const [selectedWords, setSelectedWords] = useState<Set<string>>(new Set());
+  const [addingWords, setAddingWords] = useState(false);
 
   // Audio playback state
   const [isPlaying, setIsPlaying] = useState(false);
@@ -223,6 +231,93 @@ export function TranscriptViewerScreen() {
     }
   };
 
+  /**
+   * Toggle word selection
+   */
+  const toggleWordSelection = useCallback((normalizedWord: string) => {
+    setSelectedWords(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(normalizedWord)) {
+        newSet.delete(normalizedWord);
+      } else {
+        newSet.add(normalizedWord);
+      }
+      return newSet;
+    });
+  }, []);
+
+  /**
+   * Select all words
+   */
+  const selectAllWords = useCallback(() => {
+    setSelectedWords(new Set(extractedWords.map(w => w.normalizedWord)));
+  }, [extractedWords]);
+
+  /**
+   * Deselect all words
+   */
+  const deselectAllWords = useCallback(() => {
+    setSelectedWords(new Set());
+  }, []);
+
+  /**
+   * Add selected words to the vocabulary list
+   */
+  const addSelectedWords = async () => {
+    if (selectedWords.size === 0) {
+      Alert.alert('No Words Selected', 'Please select at least one word to add.');
+      return;
+    }
+
+    setAddingWords(true);
+
+    try {
+      let addedCount = 0;
+      let skippedCount = 0;
+
+      for (const word of extractedWords) {
+        if (!selectedWords.has(word.normalizedWord)) continue;
+
+        // Check if word already exists
+        const exists = await wordExists(word.normalizedWord);
+        if (exists) {
+          skippedCount++;
+          continue;
+        }
+
+        // Add word with placeholder translation (will be translated by US-033)
+        const newWord: NewWord = {
+          dutch: word.normalizedWord,
+          english: word.translation || '[pending translation]',
+          category: 'From Audio',
+          is_custom: true,
+        };
+
+        await insertWord(newWord);
+        addedCount++;
+      }
+
+      // Refresh known words set
+      const updatedWordsSet = await getAllDutchWordsSet();
+      setKnownWordsSet(updatedWordsSet);
+
+      // Close modal and show success message
+      setExtractModalVisible(false);
+
+      let message = `Added ${addedCount} word${addedCount !== 1 ? 's' : ''} to your vocabulary.`;
+      if (skippedCount > 0) {
+        message += ` Skipped ${skippedCount} word${skippedCount !== 1 ? 's' : ''} (already in list).`;
+      }
+
+      Alert.alert('Words Added', message);
+    } catch (err) {
+      console.error('Error adding words:', err);
+      Alert.alert('Error', 'Failed to add words. Please try again.');
+    } finally {
+      setAddingWords(false);
+    }
+  };
+
   // Load data on mount
   useEffect(() => {
     loadData();
@@ -268,6 +363,18 @@ export function TranscriptViewerScreen() {
       tokens: parseAndClassifyText(segment.text, knownWordsSet),
     }));
   }, [segments, knownWordsSet]);
+
+  /**
+   * Open the extract words modal
+   */
+  const openExtractModal = useCallback(() => {
+    if (!highlightData) return;
+
+    const words = extractUnknownWords(highlightData.stats);
+    setExtractedWords(words);
+    setSelectedWords(new Set()); // Clear previous selections
+    setExtractModalVisible(true);
+  }, [highlightData]);
 
   // Loading state
   if (loading) {
@@ -435,30 +542,54 @@ export function TranscriptViewerScreen() {
             />
           </Box>
 
-          {/* Legend */}
-          <HStack space="md" marginTop="$2">
-            <HStack space="xs" alignItems="center">
-              <Box
-                width={12}
-                height={12}
-                borderRadius="$sm"
-                backgroundColor="#dcfce7"
-                borderWidth={1}
-                borderColor="#86efac"
-              />
-              <Text fontSize="$xs" color="$coolGray500">Known</Text>
+          {/* Legend and Extract Button */}
+          <HStack justifyContent="space-between" alignItems="center" marginTop="$2">
+            <HStack space="md">
+              <HStack space="xs" alignItems="center">
+                <Box
+                  width={12}
+                  height={12}
+                  borderRadius="$sm"
+                  backgroundColor="#dcfce7"
+                  borderWidth={1}
+                  borderColor="#86efac"
+                />
+                <Text fontSize="$xs" color="$coolGray500">Known</Text>
+              </HStack>
+              <HStack space="xs" alignItems="center">
+                <Box
+                  width={12}
+                  height={12}
+                  borderRadius="$sm"
+                  backgroundColor="#fef3c7"
+                  borderWidth={1}
+                  borderColor="#fcd34d"
+                />
+                <Text fontSize="$xs" color="$coolGray500">Unknown</Text>
+              </HStack>
             </HStack>
-            <HStack space="xs" alignItems="center">
-              <Box
-                width={12}
-                height={12}
-                borderRadius="$sm"
-                backgroundColor="#fef3c7"
-                borderWidth={1}
-                borderColor="#fcd34d"
-              />
-              <Text fontSize="$xs" color="$coolGray500">Unknown</Text>
-            </HStack>
+
+            {/* Extract New Words Button */}
+            {highlightData.stats.unknownWords > 0 && (
+              <Pressable
+                onPress={openExtractModal}
+                style={({ pressed }) => [
+                  styles.extractButton,
+                  pressed && styles.extractButtonPressed,
+                ]}
+              >
+                <HStack space="xs" alignItems="center">
+                  <Download size={14} color="#4f46e5" />
+                  <Text
+                    fontSize="$xs"
+                    fontWeight="$semibold"
+                    color="$indigo600"
+                  >
+                    Extract Words
+                  </Text>
+                </HStack>
+              </Pressable>
+            )}
           </HStack>
         </Box>
       )}
@@ -584,6 +715,149 @@ export function TranscriptViewerScreen() {
         {/* Bottom padding for safe area */}
         <Box height={40} />
       </ScrollView>
+
+      {/* Extract Words Modal */}
+      <Modal
+        visible={extractModalVisible}
+        animationType="slide"
+        presentationStyle="pageSheet"
+        onRequestClose={() => setExtractModalVisible(false)}
+      >
+        <Box flex={1} backgroundColor="$coolGray100">
+          {/* Modal Header */}
+          <Box
+            backgroundColor="$white"
+            paddingHorizontal="$4"
+            paddingVertical="$4"
+            borderBottomWidth={1}
+            borderBottomColor="$coolGray200"
+          >
+            <HStack justifyContent="space-between" alignItems="center">
+              <Pressable
+                onPress={() => setExtractModalVisible(false)}
+                hitSlop={8}
+              >
+                <X size={24} color="#6b7280" />
+              </Pressable>
+
+              <VStack alignItems="center">
+                <Heading size="md" color="$coolGray900">Extract New Words</Heading>
+                <Text fontSize="$xs" color="$coolGray500">
+                  {extractedWords.length} unique unknown word{extractedWords.length !== 1 ? 's' : ''}
+                </Text>
+              </VStack>
+
+              <Pressable
+                onPress={addSelectedWords}
+                disabled={addingWords || selectedWords.size === 0}
+                style={({ pressed }) => [
+                  styles.addButton,
+                  (addingWords || selectedWords.size === 0) && styles.addButtonDisabled,
+                  pressed && !addingWords && selectedWords.size > 0 && styles.addButtonPressed,
+                ]}
+              >
+                {addingWords ? (
+                  <ActivityIndicator size="small" color="#ffffff" />
+                ) : (
+                  <HStack space="xs" alignItems="center">
+                    <Plus size={16} color="#ffffff" />
+                    <Text fontSize="$sm" fontWeight="$semibold" color="$white">
+                      Add ({selectedWords.size})
+                    </Text>
+                  </HStack>
+                )}
+              </Pressable>
+            </HStack>
+
+            {/* Select All / Deselect All */}
+            <HStack justifyContent="flex-end" marginTop="$3" space="md">
+              <Pressable onPress={selectAllWords}>
+                <Text fontSize="$sm" color="$indigo600" fontWeight="$medium">Select All</Text>
+              </Pressable>
+              <Pressable onPress={deselectAllWords}>
+                <Text fontSize="$sm" color="$coolGray500" fontWeight="$medium">Deselect All</Text>
+              </Pressable>
+            </HStack>
+          </Box>
+
+          {/* Words List */}
+          <FlatList
+            data={extractedWords}
+            keyExtractor={(item) => item.normalizedWord}
+            contentContainerStyle={styles.wordListContent}
+            renderItem={({ item }) => (
+              <Pressable
+                onPress={() => toggleWordSelection(item.normalizedWord)}
+                style={({ pressed }) => [
+                  styles.wordItem,
+                  selectedWords.has(item.normalizedWord) && styles.wordItemSelected,
+                  pressed && styles.wordItemPressed,
+                ]}
+              >
+                <HStack alignItems="center" justifyContent="space-between" flex={1}>
+                  <HStack alignItems="center" space="md" flex={1}>
+                    {/* Checkbox indicator */}
+                    <Box
+                      width={24}
+                      height={24}
+                      borderRadius="$md"
+                      borderWidth={2}
+                      borderColor={selectedWords.has(item.normalizedWord) ? '$indigo600' : '$coolGray300'}
+                      backgroundColor={selectedWords.has(item.normalizedWord) ? '$indigo600' : '$white'}
+                      alignItems="center"
+                      justifyContent="center"
+                    >
+                      {selectedWords.has(item.normalizedWord) && (
+                        <Check size={14} color="#ffffff" strokeWidth={3} />
+                      )}
+                    </Box>
+
+                    {/* Word info */}
+                    <VStack flex={1}>
+                      <Text fontSize="$md" fontWeight="$semibold" color="$coolGray900">
+                        {item.normalizedWord}
+                      </Text>
+                      <Text fontSize="$xs" color="$coolGray500">
+                        {item.translation || 'Translation pending...'}
+                      </Text>
+                    </VStack>
+                  </HStack>
+
+                  {/* Frequency badge */}
+                  <Box
+                    backgroundColor="$amber100"
+                    paddingHorizontal="$2"
+                    paddingVertical="$1"
+                    borderRadius="$full"
+                  >
+                    <Text fontSize="$xs" fontWeight="$medium" color="$amber800">
+                      {item.frequency}x
+                    </Text>
+                  </Box>
+                </HStack>
+              </Pressable>
+            )}
+            ListEmptyComponent={
+              <Box padding="$8" alignItems="center">
+                <Text color="$coolGray500">No unknown words found.</Text>
+              </Box>
+            }
+          />
+
+          {/* Note about translations */}
+          <Box
+            backgroundColor="$white"
+            paddingHorizontal="$4"
+            paddingVertical="$3"
+            borderTopWidth={1}
+            borderTopColor="$coolGray200"
+          >
+            <Text fontSize="$xs" color="$coolGray500" textAlign="center">
+              Words will be added with category "From Audio". Translations will be filled automatically once the translation API is configured.
+            </Text>
+          </Box>
+        </Box>
+      </Modal>
     </Box>
   );
 }
@@ -670,5 +944,56 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     paddingHorizontal: 2,
     overflow: 'hidden',
+  },
+  // Extract button styles
+  extractButton: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+    backgroundColor: '#eef2ff',
+    borderWidth: 1,
+    borderColor: '#c7d2fe',
+  },
+  extractButtonPressed: {
+    opacity: 0.7,
+  },
+  // Modal styles
+  addButton: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
+    backgroundColor: '#4f46e5',
+    minWidth: 90,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  addButtonDisabled: {
+    backgroundColor: '#a5b4fc',
+  },
+  addButtonPressed: {
+    opacity: 0.8,
+  },
+  wordListContent: {
+    padding: 16,
+    gap: 8,
+  },
+  wordItem: {
+    backgroundColor: '#ffffff',
+    borderRadius: 12,
+    padding: 16,
+    borderWidth: 2,
+    borderColor: 'transparent',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+    elevation: 1,
+  },
+  wordItemSelected: {
+    borderColor: '#4f46e5',
+    backgroundColor: '#eef2ff',
+  },
+  wordItemPressed: {
+    opacity: 0.7,
   },
 });

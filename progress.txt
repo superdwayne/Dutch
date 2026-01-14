@@ -770,3 +770,22 @@
   - TextToken interface with type union 'known' | 'unknown' | 'punctuation' | 'whitespace'
   - HighlightStats tracks totalWords, knownWords, unknownWords, and uniqueUnknownWords map
 ---
+
+## Iteration 42 - Auto-extract vocabulary from transcripts (US-032)
+- Added ExtractedWord interface and extractUnknownWords() function to wordHighlighting.ts
+- Created "Extract Words" button on TranscriptViewerScreen in the highlight stats bar
+- Implemented modal with FlatList of unknown words showing frequency count
+- Added checkbox selection UI with Select All / Deselect All options
+- Implemented addSelectedWords() function to save words with category "From Audio"
+- Words are added with placeholder translation "[pending translation]" (US-033 will handle translation API)
+- Modal closes after successful add with summary alert
+- Known words set is refreshed after adding words to update highlighting
+- Files changed: src/services/wordHighlighting.ts, src/screens/TranscriptViewerScreen.tsx, PRD.md
+- Learnings for future iterations:
+  - extractUnknownWords() uses uniqueUnknownWords Map from HighlightStats, sorted by frequency
+  - Modal with presentationStyle="pageSheet" provides nice iOS-style sheet presentation
+  - useCallback functions need to be defined after their dependencies (e.g., after useMemo values)
+  - wordExists() checks for duplicate Dutch words before inserting
+  - insertWord() with is_custom: true and category "From Audio" for audio-extracted words
+  - FlatList with custom checkbox indicators provides better control than Checkbox components
+---

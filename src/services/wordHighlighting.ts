@@ -181,6 +181,39 @@ export function calculateHighlightStats(tokens: TextToken[]): HighlightStats {
 }
 
 /**
+ * An unknown word extracted from a transcript with frequency info
+ */
+export interface ExtractedWord {
+  /** The original word as it appears in text */
+  originalWord: string;
+  /** Normalized lowercase version */
+  normalizedWord: string;
+  /** How many times it appears in the transcript */
+  frequency: number;
+  /** Optional translation (to be filled by translation API) */
+  translation?: string;
+}
+
+/**
+ * Extract unique unknown words from highlight stats
+ * Returns sorted by frequency (most frequent first)
+ */
+export function extractUnknownWords(stats: HighlightStats): ExtractedWord[] {
+  const words: ExtractedWord[] = [];
+
+  for (const [normalizedWord, frequency] of stats.uniqueUnknownWords) {
+    words.push({
+      originalWord: normalizedWord, // Using normalized as original for now
+      normalizedWord,
+      frequency,
+    });
+  }
+
+  // Sort by frequency descending
+  return words.sort((a, b) => b.frequency - a.frequency);
+}
+
+/**
  * Get token styling colors
  */
 export function getTokenColor(type: TokenType): {
