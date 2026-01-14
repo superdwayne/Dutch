@@ -246,3 +246,42 @@
   - CategoryDropdown can be a simple controlled component with isOpen state
   - RootNavigator wraps BottomTabNavigator as "MainTabs" screen
 ---
+
+## Iteration 17 - Implement add custom word screen (US-007)
+- Created AddWordScreen with form for Dutch word, English translation, and category selector
+- Category selector combines preset categories with any additional ones from database
+- Added validation: required fields check and duplicate Dutch word detection using wordExists()
+- Save button inserts word with is_custom=true via insertWord()
+- Added floating action button (FAB) on WordListScreen to navigate to AddWord screen
+- Added AddWord route to RootNavigator with back navigation
+- Files added: src/screens/AddWordScreen.tsx
+- Files changed: src/screens/WordListScreen.tsx, src/screens/index.ts, src/navigation/RootNavigator.tsx, PRD.md
+- Learnings for future iterations:
+  - wordExists() function in database.ts checks for duplicate Dutch words
+  - Use Alert.alert() for success/error messages with navigation callback
+  - Floating action button uses position: 'absolute' with StyleSheet
+  - CategorySelector needs zIndex for dropdown to appear above other content
+  - ScrollView with keyboardShouldPersistTaps="handled" prevents keyboard dismissal issues
+  - Combine preset categories with database categories using Set to avoid duplicates
+---
+
+## Iteration 18 - Build flashcard component (US-008)
+- Created Flashcard component in src/components/Flashcard.tsx
+- Card displays Dutch word on front, English translation on back
+- Smooth 3D flip animation using react-native-reanimated with spring physics
+- Category label displayed at top of card on both sides (indigo on front, green on back)
+- Tap anywhere on card to flip
+- Exported from src/components/index.ts
+- TypeScript typecheck passes
+- iOS bundle builds successfully
+- Files added: src/components/Flashcard.tsx
+- Files changed: src/components/index.ts, PRD.md
+- Learnings for future iterations:
+  - Use useSharedValue + withSpring for smooth flip animation
+  - interpolate() with Extrapolation.CLAMP for Y-axis rotation
+  - backfaceVisibility: 'hidden' prevents seeing through flipped card
+  - Two Animated.View overlaid (front/back) with opposite rotation transforms
+  - Fade opacity during flip (0-90deg visible, 90-180deg hidden) for smoother look
+  - perspective: 1000 in transform array creates 3D effect
+  - Card dimensions should be calculated from screen width for responsiveness
+---

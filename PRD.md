@@ -99,12 +99,12 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 **Description:** As a user, I want flashcards so I can practice word recognition by revealing translations.
 
 **Acceptance Criteria:**
-- [ ] Card displays Dutch word on front
-- [ ] Tap to flip and reveal English translation
-- [ ] Smooth flip animation
-- [ ] Shows category label on card
-- [ ] Typecheck passes
-- [ ] Verify changes work on device/simulator
+- [x] Card displays Dutch word on front
+- [x] Tap to flip and reveal English translation
+- [x] Smooth flip animation
+- [x] Shows category label on card
+- [x] Typecheck passes
+- [x] Verify changes work on device/simulator
 
 ### US-009: Implement flashcard learning session
 **Description:** As a user, I want to study flashcards in a session so I can review multiple words.
