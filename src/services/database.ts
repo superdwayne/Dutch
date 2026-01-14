@@ -1,5 +1,5 @@
 import * as SQLite from 'expo-sqlite';
-import type { Word, NewWord } from '../types/database';
+import type { Word, NewWord, Progress, NewProgress, ReviewHistory, NewReviewHistory } from '../types/database';
 
 const DATABASE_NAME = 'dutch_vocabulary.db';
 
@@ -42,6 +42,52 @@ export async function initializeDatabase(): Promise<void> {
   // Create index on dutch for duplicate checking
   await database.execAsync(`
     CREATE INDEX IF NOT EXISTS idx_words_dutch ON words(dutch);
+  `);
+
+  // Create progress table for spaced repetition tracking
+  await database.execAsync(`
+    CREATE TABLE IF NOT EXISTS progress (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      word_id INTEGER NOT NULL UNIQUE,
+      ease_factor REAL NOT NULL DEFAULT 2.5,
+      interval INTEGER NOT NULL DEFAULT 1,
+      next_review_date TEXT NOT NULL,
+      repetitions INTEGER NOT NULL DEFAULT 0,
+      last_reviewed TEXT,
+      FOREIGN KEY (word_id) REFERENCES words(id) ON DELETE CASCADE
+    );
+  `);
+
+  // Create index on word_id for progress lookups
+  await database.execAsync(`
+    CREATE INDEX IF NOT EXISTS idx_progress_word_id ON progress(word_id);
+  `);
+
+  // Create index on next_review_date for getting words due for review
+  await database.execAsync(`
+    CREATE INDEX IF NOT EXISTS idx_progress_next_review ON progress(next_review_date);
+  `);
+
+  // Create review_history table for tracking individual reviews
+  await database.execAsync(`
+    CREATE TABLE IF NOT EXISTS review_history (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      word_id INTEGER NOT NULL,
+      correct INTEGER NOT NULL,
+      response_time_ms INTEGER NOT NULL,
+      reviewed_at TEXT NOT NULL DEFAULT (datetime('now')),
+      FOREIGN KEY (word_id) REFERENCES words(id) ON DELETE CASCADE
+    );
+  `);
+
+  // Create index on word_id for review history lookups
+  await database.execAsync(`
+    CREATE INDEX IF NOT EXISTS idx_review_history_word_id ON review_history(word_id);
+  `);
+
+  // Create index on reviewed_at for time-based statistics
+  await database.execAsync(`
+    CREATE INDEX IF NOT EXISTS idx_review_history_reviewed_at ON review_history(reviewed_at);
   `);
 }
 

@@ -45,9 +45,9 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 **Description:** As a developer, I need to track learning data per word for spaced repetition and statistics.
 
 **Acceptance Criteria:**
-- [ ] Create progress table: id, word_id, ease_factor, interval, next_review_date, repetitions, last_reviewed
-- [ ] Create review_history table: id, word_id, correct, response_time_ms, reviewed_at
-- [ ] Typecheck passes
+- [x] Create progress table: id, word_id, ease_factor, interval, next_review_date, repetitions, last_reviewed
+- [x] Create review_history table: id, word_id, correct, response_time_ms, reviewed_at
+- [x] Typecheck passes
 
 ### US-004: Seed preset Dutch vocabulary by category
 **Description:** As a user, I want preset vocabulary so I can start learning immediately without adding words manually.
