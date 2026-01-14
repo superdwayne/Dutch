@@ -1,11 +1,18 @@
 import { useCallback, useState } from 'react';
 import { ScrollView, Pressable } from 'react-native';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation, CompositeNavigationProp } from '@react-navigation/native';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Box, Text, VStack, HStack, Heading } from '@gluestack-ui/themed';
 import { BookOpen, HelpCircle, List, Headphones, BarChart3, Flame, Clock } from 'lucide-react-native';
 import { getWordsDueForReviewCount, getDailyStreak } from '../services/database';
 import type { BottomTabParamList } from '../navigation/BottomTabNavigator';
+import type { RootStackParamList } from '../navigation/RootNavigator';
+
+type HomeScreenNavigationProp = CompositeNavigationProp<
+  BottomTabNavigationProp<BottomTabParamList, 'Home'>,
+  NativeStackNavigationProp<RootStackParamList>
+>;
 
 const ICON_SIZE = 28;
 const PRIMARY_COLOR = '#4f46e5';
@@ -83,7 +90,7 @@ function StatCard({ icon, value, label }: StatCardProps) {
 }
 
 export function HomeScreen() {
-  const navigation = useNavigation<BottomTabNavigationProp<BottomTabParamList>>();
+  const navigation = useNavigation<HomeScreenNavigationProp>();
   const [wordsDue, setWordsDue] = useState(0);
   const [streak, setStreak] = useState(0);
 
@@ -151,7 +158,7 @@ export function HomeScreen() {
               <NavButton
                 icon={<List size={ICON_SIZE} color={PRIMARY_COLOR} />}
                 label="Word List"
-                onPress={() => navigation.navigate('Learn')}
+                onPress={() => navigation.navigate('WordList')}
               />
               <NavButton
                 icon={<Headphones size={ICON_SIZE} color={PRIMARY_COLOR} />}

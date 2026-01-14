@@ -226,3 +226,23 @@
   - Always check package version warnings from Expo ("expected version: X") and install compatible versions
   - Use npx expo start --clear to rebuild the bundler cache after dependency changes
 ---
+
+## Iteration 16 - Build word list screen with category filter (US-006)
+- Created WordListScreen with all required features:
+  - Scrollable FlatList displaying Dutch + English words
+  - Category filter dropdown with "All Categories" option
+  - Search bar with clear button to filter words by text
+  - Visual "Custom" badge indicator for custom words (yellow with star icon)
+- Added RootNavigator with native stack navigation for screens beyond tabs
+- Installed @react-navigation/native-stack for stack navigation
+- Updated App.tsx to use RootNavigator instead of BottomTabNavigator
+- Updated HomeScreen to navigate to WordList screen via composite navigation prop
+- Files added: src/screens/WordListScreen.tsx, src/navigation/RootNavigator.tsx
+- Files changed: App.tsx, src/screens/index.ts, src/navigation/index.ts, src/screens/HomeScreen.tsx, package.json, PRD.md
+- Learnings for future iterations:
+  - Use CompositeNavigationProp to combine tab and stack navigation types
+  - FlatList with useMemo for filtered data provides good performance
+  - useFocusEffect refreshes data when navigating back to a screen
+  - CategoryDropdown can be a simple controlled component with isOpen state
+  - RootNavigator wraps BottomTabNavigator as "MainTabs" screen
+---

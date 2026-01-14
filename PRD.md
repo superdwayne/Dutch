@@ -76,12 +76,12 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 **Description:** As a user, I want to browse all vocabulary words filtered by category.
 
 **Acceptance Criteria:**
-- [ ] Display scrollable list of words (Dutch + English)
-- [ ] Category filter dropdown (All, Common Words, Food, Travel, etc.)
-- [ ] Visual indicator for custom words
-- [ ] Search bar to filter words by text
-- [ ] Typecheck passes
-- [ ] Verify changes work on device/simulator
+- [x] Display scrollable list of words (Dutch + English)
+- [x] Category filter dropdown (All, Common Words, Food, Travel, etc.)
+- [x] Visual indicator for custom words
+- [x] Search bar to filter words by text
+- [x] Typecheck passes
+- [x] Verify changes work on device/simulator
 
 ### US-007: Implement add custom word screen
 **Description:** As a user, I want to add my own Dutch words so I can learn vocabulary relevant to me.

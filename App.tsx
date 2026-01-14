@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { NavigationContainer } from '@react-navigation/native';
 import { View, Text } from 'react-native';
-import { BottomTabNavigator } from './src/navigation';
+import { RootNavigator } from './src/navigation';
 import { ThemeProvider } from './src/components';
 import { initializeDatabaseAndSeed } from './src/services';
 
@@ -34,7 +34,7 @@ export default function App() {
   return (
     <ThemeProvider>
       <NavigationContainer>
-        <BottomTabNavigator />
+        <RootNavigator />
         <StatusBar style="auto" />
       </NavigationContainer>
     </ThemeProvider>
