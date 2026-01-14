@@ -16,9 +16,8 @@ import {
   getDistractorWords,
   recordReviewWithSM2,
 } from '../services/database';
+import { getQuizLength, DEFAULT_QUIZ_LENGTH } from '../services/settings';
 import type { Word } from '../types/database';
-
-const DEFAULT_SESSION_SIZE = 10;
 
 type QuizMode = 'multiple-choice' | 'type-answer';
 type QuizScreenNavigationProp = BottomTabNavigationProp<BottomTabParamList, 'Quiz'>;
@@ -50,7 +49,9 @@ export function QuizScreen() {
     setAnswers([]);
     setWaitingForNext(false);
     try {
-      const sessionWords = await getWordsForLearningSession(DEFAULT_SESSION_SIZE);
+      // Get quiz length from settings
+      const quizLength = await getQuizLength();
+      const sessionWords = await getWordsForLearningSession(quizLength);
       setWords(sessionWords);
 
       // Load options for first word if multiple choice mode

@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
 import { ScrollView, Switch, Alert, Platform, StyleSheet, Pressable } from 'react-native';
 import { Box, Text, VStack, HStack, Divider } from '@gluestack-ui/themed';
-import { Bell, Clock, ChevronRight, Info } from 'lucide-react-native';
+import { Bell, Clock, ChevronRight, Info, Hash, RotateCcw } from 'lucide-react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import {
@@ -12,13 +12,25 @@ import {
   ReminderSettings,
   DEFAULT_REMINDER_SETTINGS,
 } from '../services/notifications';
+import {
+  getQuizLength,
+  saveQuizLength,
+  getAppVersion,
+  QUIZ_LENGTH_OPTIONS,
+  type QuizLength,
+} from '../services/settings';
+import { resetAllProgress } from '../services/database';
 
 export function SettingsScreen() {
   const [reminderEnabled, setReminderEnabled] = useState(false);
   const [reminderHour, setReminderHour] = useState(DEFAULT_REMINDER_SETTINGS.hour);
   const [reminderMinute, setReminderMinute] = useState(DEFAULT_REMINDER_SETTINGS.minute);
   const [showTimePicker, setShowTimePicker] = useState(false);
+  const [quizLength, setQuizLength] = useState<QuizLength>(10);
+  const [showQuizLengthPicker, setShowQuizLengthPicker] = useState(false);
   const [loading, setLoading] = useState(true);
+
+  const appVersion = getAppVersion();
 
   // Load settings on mount
   useFocusEffect(
@@ -29,12 +41,17 @@ export function SettingsScreen() {
 
   const loadSettings = async () => {
     try {
-      const settings = await getReminderSettings();
-      setReminderEnabled(settings.enabled);
-      setReminderHour(settings.hour);
-      setReminderMinute(settings.minute);
+      const [reminderSettings, savedQuizLength] = await Promise.all([
+        getReminderSettings(),
+        getQuizLength(),
+      ]);
+
+      setReminderEnabled(reminderSettings.enabled);
+      setReminderHour(reminderSettings.hour);
+      setReminderMinute(reminderSettings.minute);
+      setQuizLength(savedQuizLength);
     } catch (error) {
-      console.error('Failed to load reminder settings:', error);
+      console.error('Failed to load settings:', error);
     } finally {
       setLoading(false);
     }
@@ -115,6 +132,38 @@ export function SettingsScreen() {
     date.setMinutes(reminderMinute);
     date.setSeconds(0);
     return date;
+  };
+
+  const handleQuizLengthSelect = async (length: QuizLength) => {
+    setQuizLength(length);
+    setShowQuizLengthPicker(false);
+    await saveQuizLength(length);
+  };
+
+  const handleResetProgress = () => {
+    Alert.alert(
+      'Reset Progress',
+      'Are you sure you want to reset all your learning progress? This will clear all review history and spaced repetition data. Your words will not be deleted.',
+      [
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
+        {
+          text: 'Reset',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await resetAllProgress();
+              Alert.alert('Success', 'Your learning progress has been reset.');
+            } catch (error) {
+              console.error('Failed to reset progress:', error);
+              Alert.alert('Error', 'Failed to reset progress. Please try again.');
+            }
+          },
+        },
+      ]
+    );
   };
 
   if (loading) {
@@ -203,12 +252,143 @@ export function SettingsScreen() {
         </Box>
 
         {/* Info Note */}
-        <HStack space="sm" alignItems="flex-start" px="$2">
+        <HStack space="sm" alignItems="flex-start" px="$2" mb="$6">
           <Info size={16} color="#6b7280" />
           <Text fontSize="$sm" color="$coolGray500" flex={1}>
             Notifications only appear when you have words due for review.
           </Text>
         </HStack>
+
+        {/* Quiz Settings Section */}
+        <Box bg="$white" borderRadius="$lg" overflow="hidden" mb="$6">
+          <Box px="$4" py="$3" bg="$coolGray100">
+            <Text fontSize="$sm" fontWeight="$semibold" color="$coolGray600" textTransform="uppercase">
+              Quiz
+            </Text>
+          </Box>
+
+          {/* Quiz Length */}
+          <Pressable onPress={() => setShowQuizLengthPicker(!showQuizLengthPicker)}>
+            <Box px="$4" py="$4">
+              <HStack justifyContent="space-between" alignItems="center">
+                <HStack space="md" alignItems="center" flex={1}>
+                  <Box
+                    w="$10"
+                    h="$10"
+                    borderRadius="$full"
+                    bg="$green100"
+                    justifyContent="center"
+                    alignItems="center"
+                  >
+                    <Hash size={20} color="#16a34a" />
+                  </Box>
+                  <VStack flex={1}>
+                    <Text fontSize="$md" fontWeight="$medium" color="$coolGray900">
+                      Quiz Length
+                    </Text>
+                    <Text fontSize="$sm" color="$coolGray500">
+                      {quizLength} questions per quiz
+                    </Text>
+                  </VStack>
+                </HStack>
+                <ChevronRight
+                  size={20}
+                  color="#9ca3af"
+                  style={{ transform: [{ rotate: showQuizLengthPicker ? '90deg' : '0deg' }] }}
+                />
+              </HStack>
+            </Box>
+          </Pressable>
+
+          {/* Quiz Length Options */}
+          {showQuizLengthPicker && (
+            <Box px="$4" pb="$4">
+              <HStack space="sm" flexWrap="wrap">
+                {QUIZ_LENGTH_OPTIONS.map((length) => (
+                  <Pressable
+                    key={length}
+                    onPress={() => handleQuizLengthSelect(length)}
+                  >
+                    <Box
+                      px="$4"
+                      py="$2"
+                      borderRadius="$full"
+                      bg={quizLength === length ? '$indigo500' : '$coolGray100'}
+                      borderWidth={1}
+                      borderColor={quizLength === length ? '$indigo500' : '$coolGray200'}
+                    >
+                      <Text
+                        fontSize="$sm"
+                        fontWeight="$medium"
+                        color={quizLength === length ? '$white' : '$coolGray700'}
+                      >
+                        {length}
+                      </Text>
+                    </Box>
+                  </Pressable>
+                ))}
+              </HStack>
+            </Box>
+          )}
+        </Box>
+
+        {/* Data Section */}
+        <Box bg="$white" borderRadius="$lg" overflow="hidden" mb="$6">
+          <Box px="$4" py="$3" bg="$coolGray100">
+            <Text fontSize="$sm" fontWeight="$semibold" color="$coolGray600" textTransform="uppercase">
+              Data
+            </Text>
+          </Box>
+
+          {/* Reset Progress */}
+          <Pressable onPress={handleResetProgress}>
+            <Box px="$4" py="$4">
+              <HStack justifyContent="space-between" alignItems="center">
+                <HStack space="md" alignItems="center" flex={1}>
+                  <Box
+                    w="$10"
+                    h="$10"
+                    borderRadius="$full"
+                    bg="$red100"
+                    justifyContent="center"
+                    alignItems="center"
+                  >
+                    <RotateCcw size={20} color="#dc2626" />
+                  </Box>
+                  <VStack flex={1}>
+                    <Text fontSize="$md" fontWeight="$medium" color="$coolGray900">
+                      Reset Progress
+                    </Text>
+                    <Text fontSize="$sm" color="$coolGray500">
+                      Clear all learning history
+                    </Text>
+                  </VStack>
+                </HStack>
+                <ChevronRight size={20} color="#9ca3af" />
+              </HStack>
+            </Box>
+          </Pressable>
+        </Box>
+
+        {/* About Section */}
+        <Box bg="$white" borderRadius="$lg" overflow="hidden" mb="$6">
+          <Box px="$4" py="$3" bg="$coolGray100">
+            <Text fontSize="$sm" fontWeight="$semibold" color="$coolGray600" textTransform="uppercase">
+              About
+            </Text>
+          </Box>
+
+          <Box px="$4" py="$4">
+            <HStack justifyContent="space-between" alignItems="center">
+              <Text fontSize="$md" color="$coolGray700">
+                App Version
+              </Text>
+              <Text fontSize="$md" color="$coolGray500">
+                {appVersion}
+              </Text>
+            </HStack>
+          </Box>
+        </Box>
 
         {/* Time Picker Modal */}
         {showTimePicker && (

@@ -508,3 +508,21 @@
   - Store reminder time as "hour:minute" string in AsyncStorage, parse back with split(':')
   - requestPermissionsAsync() returns status 'granted' | 'denied' | 'undetermined'
 ---
+
+## Iteration 30 - Create settings screen (US-020)
+- Extended existing SettingsScreen with quiz length setting (5, 10, 15, 20 questions)
+- Added reset progress functionality with confirmation dialog
+- Added app version display using expo-constants
+- Created src/services/settings.ts for quiz length storage via AsyncStorage
+- Added resetAllProgress() function to database.ts to clear progress and review_history
+- Updated QuizScreen to load quiz length from settings instead of using hardcoded value
+- Files added: src/services/settings.ts
+- Files changed: src/screens/SettingsScreen.tsx, src/screens/QuizScreen.tsx, src/services/database.ts, src/services/index.ts, PRD.md
+- Learnings for future iterations:
+  - Use expo-constants (Constants.expoConfig?.version) to get app version
+  - Settings pattern: AsyncStorage with get/save functions, export from settings.ts
+  - Quiz length is a tuple type: type QuizLength = 5 | 10 | 15 | 20
+  - QUIZ_LENGTH_OPTIONS as const creates a readonly tuple for validation
+  - resetAllProgress() deletes from review_history and progress tables but keeps words
+  - QuizScreen now dynamically loads quiz length via getQuizLength() on each session start
+---

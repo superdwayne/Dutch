@@ -235,12 +235,12 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 **Description:** As a user, I want settings so I can customize my learning experience.
 
 **Acceptance Criteria:**
-- [ ] Daily reminder toggle and time setting
-- [ ] Quiz length setting (5, 10, 15, 20 questions)
-- [ ] Reset progress button (with confirmation)
-- [ ] App version display
-- [ ] Typecheck passes
-- [ ] Verify changes work on device/simulator
+- [x] Daily reminder toggle and time setting
+- [x] Quiz length setting (5, 10, 15, 20 questions)
+- [x] Reset progress button (with confirmation)
+- [x] App version display
+- [x] Typecheck passes
+- [x] Verify changes work on device/simulator
 
 ---
 

@@ -892,3 +892,18 @@ export async function getReviewsPerDay(days: number = 7): Promise<DailyReviewCou
     count: countMap.get(date) ?? 0,
   }));
 }
+
+/**
+ * Reset all learning progress.
+ * Deletes all entries from progress and review_history tables.
+ * Keeps all words (both preset and custom).
+ */
+export async function resetAllProgress(): Promise<void> {
+  const database = await getDatabase();
+
+  // Delete all review history
+  await database.runAsync('DELETE FROM review_history');
+
+  // Delete all progress entries
+  await database.runAsync('DELETE FROM progress');
+}
