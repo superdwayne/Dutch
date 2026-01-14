@@ -1,6 +1,12 @@
 import * as SQLite from 'expo-sqlite';
 import type { Word, NewWord, Progress, NewProgress, ReviewHistory, NewReviewHistory } from '../types/database';
 import { allSeedVocabulary } from '../data/seedVocabulary';
+import {
+  calculateSM2,
+  convertResponseToQuality,
+  createInitialProgress,
+  SM2_DEFAULTS,
+} from './spacedRepetition';
 
 const DATABASE_NAME = 'dutch_vocabulary.db';
 
@@ -440,4 +446,97 @@ export async function getDailyStreak(): Promise<number> {
   }
 
   return streak;
+}
+
+/**
+ * Get progress entry for a word
+ */
+export async function getProgress(wordId: number): Promise<Progress | null> {
+  const database = await getDatabase();
+  const row = await database.getFirstAsync<Progress>(
+    `SELECT id, word_id, ease_factor, interval, next_review_date, repetitions, last_reviewed
+     FROM progress WHERE word_id = ?`,
+    [wordId]
+  );
+  return row || null;
+}
+
+/**
+ * Create or update progress entry for a word using SM-2 algorithm
+ * This is the main function called after a flashcard review
+ */
+export async function updateProgressWithSM2(
+  wordId: number,
+  correct: boolean,
+  responseTimeMs: number
+): Promise<void> {
+  const database = await getDatabase();
+  const now = new Date().toISOString();
+
+  // Get existing progress or use defaults
+  const existingProgress = await getProgress(wordId);
+
+  // Convert user response to SM-2 quality rating (0-5)
+  const quality = convertResponseToQuality(correct, responseTimeMs);
+
+  // Calculate new SM-2 parameters
+  const sm2Result = calculateSM2({
+    quality,
+    currentEaseFactor: existingProgress?.ease_factor ?? SM2_DEFAULTS.EASE_FACTOR,
+    currentInterval: existingProgress?.interval ?? SM2_DEFAULTS.INTERVAL,
+    currentRepetitions: existingProgress?.repetitions ?? SM2_DEFAULTS.REPETITIONS,
+  });
+
+  if (existingProgress) {
+    // Update existing progress entry
+    await database.runAsync(
+      `UPDATE progress SET
+        ease_factor = ?,
+        interval = ?,
+        next_review_date = ?,
+        repetitions = ?,
+        last_reviewed = ?
+       WHERE word_id = ?`,
+      [
+        sm2Result.easeFactor,
+        sm2Result.interval,
+        sm2Result.nextReviewDate,
+        sm2Result.repetitions,
+        now,
+        wordId,
+      ]
+    );
+  } else {
+    // Create new progress entry
+    await database.runAsync(
+      `INSERT INTO progress (word_id, ease_factor, interval, next_review_date, repetitions, last_reviewed)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [
+        wordId,
+        sm2Result.easeFactor,
+        sm2Result.interval,
+        sm2Result.nextReviewDate,
+        sm2Result.repetitions,
+        now,
+      ]
+    );
+  }
+}
+
+/**
+ * Record a review and update spaced repetition data
+ * This combines recordReview and updateProgressWithSM2 into one transaction
+ */
+export async function recordReviewWithSM2(
+  wordId: number,
+  correct: boolean,
+  responseTimeMs: number
+): Promise<number> {
+  // Record the review in history
+  const reviewId = await recordReview(wordId, correct, responseTimeMs);
+
+  // Update progress using SM-2 algorithm
+  await updateProgressWithSM2(wordId, correct, responseTimeMs);
+
+  return reviewId;
 }

@@ -122,12 +122,12 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 **Description:** As a user, I want smart scheduling so words I struggle with appear more often.
 
 **Acceptance Criteria:**
-- [ ] Implement SM-2 algorithm for calculating next review date
-- [ ] Update ease_factor based on response quality (0-5 scale)
-- [ ] "Know it" = quality 4-5, "Still learning" = quality 1-2
-- [ ] Calculate and store next_review_date in progress table
-- [ ] New words start with interval=1 day, ease_factor=2.5
-- [ ] Typecheck passes
+- [x] Implement SM-2 algorithm for calculating next review date
+- [x] Update ease_factor based on response quality (0-5 scale)
+- [x] "Know it" = quality 4-5, "Still learning" = quality 1-2
+- [x] Calculate and store next_review_date in progress table
+- [x] New words start with interval=1 day, ease_factor=2.5
+- [x] Typecheck passes
 
 ### US-011: Build multiple choice quiz component
 **Description:** As a user, I want quizzes so I can test my knowledge with multiple choice questions.

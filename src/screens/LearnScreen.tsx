@@ -4,7 +4,7 @@ import { Box, Text, VStack, HStack } from '@gluestack-ui/themed';
 import { useFocusEffect } from '@react-navigation/native';
 import { BookOpen, Check, RotateCcw, ArrowRight, RefreshCw } from 'lucide-react-native';
 import { Flashcard } from '../components';
-import { getWordsForLearningSession, recordReview } from '../services/database';
+import { getWordsForLearningSession, recordReviewWithSM2 } from '../services/database';
 import type { Word } from '../types/database';
 
 const SESSION_SIZE = 20;
@@ -51,9 +51,9 @@ export function LearnScreen() {
     // Calculate response time
     const responseTimeMs = Date.now() - cardShowTimeRef.current;
 
-    // Record the review
+    // Record the review and update spaced repetition progress
     try {
-      await recordReview(currentWord.id, known, responseTimeMs);
+      await recordReviewWithSM2(currentWord.id, known, responseTimeMs);
     } catch (error) {
       console.error('Failed to record review:', error);
     }

@@ -303,3 +303,23 @@
   - Session state managed with: words[], currentIndex, isFlipped, sessionComplete, knownCount
   - Progress bar width calculated as percentage: `${((currentIndex + 1) / words.length) * 100}%`
 ---
+
+## Iteration 20 - Implement spaced repetition algorithm SM-2 (US-010)
+- Created src/services/spacedRepetition.ts with full SM-2 algorithm implementation
+- Implemented calculateSM2() function with proper ease factor and interval calculations
+- Added convertResponseToQuality() to map "Know It"/"Still Learning" to SM-2 quality ratings (0-5)
+- Fast responses (<3s) get quality 5 (know) or 2 (learning), slower get quality 4 or 1
+- Added getProgress() function to database.ts to fetch existing progress
+- Added updateProgressWithSM2() to create/update progress entries with SM-2 calculations
+- Added recordReviewWithSM2() that combines recording and SM-2 updates
+- Updated LearnScreen to use recordReviewWithSM2() instead of just recordReview()
+- Files added: src/services/spacedRepetition.ts
+- Files changed: src/services/database.ts, src/services/index.ts, src/screens/LearnScreen.tsx, PRD.md
+- Learnings for future iterations:
+  - SM-2 formula: EF' = EF + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02))
+  - Minimum ease factor is 1.3 to prevent cards from becoming too hard
+  - Quality < 3 resets repetitions to 0 (card goes back to start)
+  - Interval progression: 1 day -> 6 days -> interval * ease_factor
+  - Response time can be used to differentiate between quality 4/5 and 1/2
+  - Export spaced repetition functions from services/index.ts for external use
+---
