@@ -316,12 +316,12 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 **Description:** As a user, I want to see my pronunciation history for each word.
 
 **Acceptance Criteria:**
-- [ ] Word detail screen shows pronunciation section
-- [ ] List of past attempts with scores and dates
-- [ ] Playback button for each saved recording
-- [ ] Average pronunciation score for the word
-- [ ] Typecheck passes
-- [ ] Verify changes work on device/simulator
+- [x] Word detail screen shows pronunciation section
+- [x] List of past attempts with scores and dates
+- [x] Playback button for each saved recording
+- [x] Average pronunciation score for the word
+- [x] Typecheck passes
+- [x] Verify changes work on device/simulator
 
 ### US-028: Build audio file upload screen
 **Description:** As a user, I want to upload external audio files (podcasts, lessons) so I can learn from them.

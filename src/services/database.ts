@@ -1084,3 +1084,61 @@ export async function getLatestPronunciationScore(wordId: number): Promise<Pronu
 
   return row || null;
 }
+
+/**
+ * Pronunciation history entry with recording data for playback
+ */
+export interface PronunciationHistoryEntry {
+  id: number;
+  recording_id: number;
+  word_id: number;
+  score: number;
+  feedback_json: string;
+  created_at: string;
+  file_path: string;
+  duration_ms: number;
+}
+
+/**
+ * Get pronunciation history for a word with recording file paths
+ * @param wordId The word ID to get history for
+ * @returns Array of pronunciation attempts with scores and recording info
+ */
+export async function getPronunciationHistoryForWord(wordId: number): Promise<PronunciationHistoryEntry[]> {
+  const database = await getDatabase();
+
+  const rows = await database.getAllAsync<PronunciationHistoryEntry>(
+    `SELECT
+       ps.id, ps.recording_id, ps.word_id, ps.score, ps.feedback_json, ps.created_at,
+       r.file_path, r.duration_ms
+     FROM pronunciation_scores ps
+     INNER JOIN recordings r ON ps.recording_id = r.id
+     WHERE ps.word_id = ?
+     ORDER BY ps.created_at DESC`,
+    [wordId]
+  );
+
+  return rows;
+}
+
+/**
+ * Get average pronunciation score for a word
+ * @param wordId The word ID to get the average score for
+ * @returns Average score (0-100) or null if no attempts
+ */
+export async function getAveragePronunciationScore(wordId: number): Promise<number | null> {
+  const database = await getDatabase();
+
+  const row = await database.getFirstAsync<{ avg_score: number | null }>(
+    `SELECT AVG(score) as avg_score
+     FROM pronunciation_scores
+     WHERE word_id = ?`,
+    [wordId]
+  );
+
+  if (row?.avg_score === null || row?.avg_score === undefined) {
+    return null;
+  }
+
+  return Math.round(row.avg_score);
+}

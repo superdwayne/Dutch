@@ -1,18 +1,27 @@
-import { useCallback, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, TextInput } from 'react-native';
+import { useCallback, useState, useRef, useEffect } from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, TextInput, ActivityIndicator } from 'react-native';
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RouteProp } from '@react-navigation/native';
 import { Box, Text, VStack, HStack, Heading, Divider } from '@gluestack-ui/themed';
-import { Star, Edit3, Trash2, Check, X, BarChart2, Clock, Target } from 'lucide-react-native';
-import { getWordById, getWordStats, updateWord, deleteWord } from '../services/database';
+import { Star, Edit3, Trash2, Check, X, BarChart2, Clock, Target, Mic, Play, Pause, Volume2 } from 'lucide-react-native';
+import { Audio } from 'expo-av';
+import {
+  getWordById,
+  getWordStats,
+  updateWord,
+  deleteWord,
+  getPronunciationHistoryForWord,
+  getAveragePronunciationScore,
+} from '../services/database';
 import type { Word } from '../types/database';
-import type { WordStats } from '../services/database';
+import type { WordStats, PronunciationHistoryEntry } from '../services/database';
 import type { RootStackParamList } from '../navigation/RootNavigator';
 
 const PRIMARY_COLOR = '#4f46e5';
 const CUSTOM_BADGE_COLOR = '#f59e0b';
 const DANGER_COLOR = '#ef4444';
+const PRONUNCIATION_COLOR = '#8b5cf6'; // Purple for pronunciation
 
 type WordDetailNavigationProp = NativeStackNavigationProp<RootStackParamList, 'WordDetail'>;
 type WordDetailRouteProp = RouteProp<RootStackParamList, 'WordDetail'>;
@@ -59,6 +68,28 @@ function formatDate(dateString: string | null): string {
   });
 }
 
+function formatDateWithTime(dateString: string): string {
+  const date = new Date(dateString);
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+}
+
+function getScoreColor(score: number): string {
+  if (score >= 90) return '#22c55e'; // Green for perfect
+  if (score >= 70) return '#84cc16'; // Lime for good
+  if (score >= 50) return '#f59e0b'; // Amber for fair
+  return '#ef4444'; // Red for needs practice
+}
+
+function formatDuration(ms: number): string {
+  const seconds = Math.floor(ms / 1000);
+  return `${seconds}s`;
+}
+
 export function WordDetailScreen() {
   const navigation = useNavigation<WordDetailNavigationProp>();
   const route = useRoute<WordDetailRouteProp>();
@@ -71,6 +102,12 @@ export function WordDetailScreen() {
   const [editDutch, setEditDutch] = useState('');
   const [editEnglish, setEditEnglish] = useState('');
 
+  // Pronunciation state
+  const [pronunciationHistory, setPronunciationHistory] = useState<PronunciationHistoryEntry[]>([]);
+  const [averagePronunciationScore, setAveragePronunciationScore] = useState<number | null>(null);
+  const [playingRecordingId, setPlayingRecordingId] = useState<number | null>(null);
+  const soundRef = useRef<Audio.Sound | null>(null);
+
   useFocusEffect(
     useCallback(() => {
       async function loadData() {
@@ -81,12 +118,16 @@ export function WordDetailScreen() {
 
         try {
           setIsLoading(true);
-          const [loadedWord, loadedStats] = await Promise.all([
+          const [loadedWord, loadedStats, history, avgScore] = await Promise.all([
             getWordById(wordId),
             getWordStats(wordId),
+            getPronunciationHistoryForWord(wordId),
+            getAveragePronunciationScore(wordId),
           ]);
           setWord(loadedWord);
           setStats(loadedStats);
+          setPronunciationHistory(history);
+          setAveragePronunciationScore(avgScore);
           if (loadedWord) {
             setEditDutch(loadedWord.dutch);
             setEditEnglish(loadedWord.english);
@@ -98,6 +139,13 @@ export function WordDetailScreen() {
         }
       }
       loadData();
+
+      // Cleanup sound on unmount
+      return () => {
+        if (soundRef.current) {
+          soundRef.current.unloadAsync();
+        }
+      };
     }, [wordId])
   );
 
@@ -168,6 +216,54 @@ export function WordDetailScreen() {
         },
       ]
     );
+  };
+
+  const handlePlayRecording = async (entry: PronunciationHistoryEntry) => {
+    try {
+      // If already playing this recording, stop it
+      if (playingRecordingId === entry.recording_id) {
+        if (soundRef.current) {
+          await soundRef.current.stopAsync();
+          await soundRef.current.unloadAsync();
+          soundRef.current = null;
+        }
+        setPlayingRecordingId(null);
+        return;
+      }
+
+      // Stop any currently playing sound
+      if (soundRef.current) {
+        await soundRef.current.stopAsync();
+        await soundRef.current.unloadAsync();
+        soundRef.current = null;
+      }
+
+      // Set audio mode for playback
+      await Audio.setAudioModeAsync({
+        allowsRecordingIOS: false,
+        playsInSilentModeIOS: true,
+      });
+
+      // Load and play the recording
+      const { sound } = await Audio.Sound.createAsync(
+        { uri: entry.file_path },
+        { shouldPlay: true },
+        (status) => {
+          if (status.isLoaded && status.didJustFinish) {
+            setPlayingRecordingId(null);
+            sound.unloadAsync();
+            soundRef.current = null;
+          }
+        }
+      );
+
+      soundRef.current = sound;
+      setPlayingRecordingId(entry.recording_id);
+    } catch (error) {
+      console.error('Failed to play recording:', error);
+      Alert.alert('Error', 'Failed to play recording');
+      setPlayingRecordingId(null);
+    }
   };
 
   if (isLoading) {
@@ -375,6 +471,144 @@ export function WordDetailScreen() {
           )}
         </Box>
       </Box>
+
+      {/* Pronunciation History */}
+      {pronunciationHistory.length > 0 && (
+        <Box marginBottom="$4">
+          <HStack alignItems="center" marginBottom="$3">
+            <Mic size={20} color={PRONUNCIATION_COLOR} />
+            <Text fontSize="$lg" fontWeight="$semibold" color="$coolGray900" marginLeft="$2">
+              Pronunciation History
+            </Text>
+          </HStack>
+
+          {/* Average Score Card */}
+          {averagePronunciationScore !== null && (
+            <Box
+              backgroundColor="$white"
+              borderRadius="$lg"
+              padding="$4"
+              marginBottom="$3"
+              shadowColor="$black"
+              shadowOffset={{ width: 0, height: 1 }}
+              shadowOpacity={0.05}
+              shadowRadius={2}
+              sx={{ elevation: 1 }}
+            >
+              <HStack alignItems="center" justifyContent="space-between">
+                <HStack alignItems="center">
+                  <Volume2 size={18} color={PRONUNCIATION_COLOR} />
+                  <Text fontSize="$sm" color="$coolGray600" marginLeft="$2">
+                    Average Score
+                  </Text>
+                </HStack>
+                <HStack alignItems="center">
+                  <Box
+                    width={80}
+                    height={6}
+                    backgroundColor="$coolGray200"
+                    borderRadius="$full"
+                    marginRight="$2"
+                    overflow="hidden"
+                  >
+                    <Box
+                      width={`${averagePronunciationScore}%`}
+                      height="100%"
+                      backgroundColor={getScoreColor(averagePronunciationScore)}
+                      borderRadius="$full"
+                    />
+                  </Box>
+                  <Text
+                    fontSize="$md"
+                    fontWeight="$bold"
+                    color={getScoreColor(averagePronunciationScore)}
+                  >
+                    {averagePronunciationScore}%
+                  </Text>
+                </HStack>
+              </HStack>
+              <Text fontSize="$xs" color="$coolGray500" marginTop="$2">
+                {pronunciationHistory.length} attempt{pronunciationHistory.length !== 1 ? 's' : ''} recorded
+              </Text>
+            </Box>
+          )}
+
+          {/* Pronunciation Attempts List */}
+          <VStack space="sm">
+            {pronunciationHistory.map((entry) => (
+              <Box
+                key={entry.id}
+                backgroundColor="$white"
+                borderRadius="$lg"
+                padding="$3"
+                shadowColor="$black"
+                shadowOffset={{ width: 0, height: 1 }}
+                shadowOpacity={0.05}
+                shadowRadius={2}
+                sx={{ elevation: 1 }}
+              >
+                <HStack alignItems="center" justifyContent="space-between">
+                  {/* Score and Date */}
+                  <VStack flex={1}>
+                    <HStack alignItems="center">
+                      <Box
+                        width={40}
+                        height={40}
+                        borderRadius="$full"
+                        backgroundColor={`${getScoreColor(entry.score)}20`}
+                        alignItems="center"
+                        justifyContent="center"
+                      >
+                        <Text
+                          fontSize="$sm"
+                          fontWeight="$bold"
+                          color={getScoreColor(entry.score)}
+                        >
+                          {entry.score}
+                        </Text>
+                      </Box>
+                      <VStack marginLeft="$3">
+                        <Text fontSize="$sm" color="$coolGray900" fontWeight="$medium">
+                          {formatDateWithTime(entry.created_at)}
+                        </Text>
+                        <Text fontSize="$xs" color="$coolGray500">
+                          Duration: {formatDuration(entry.duration_ms)}
+                        </Text>
+                      </VStack>
+                    </HStack>
+                  </VStack>
+
+                  {/* Play Button */}
+                  <Pressable onPress={() => handlePlayRecording(entry)}>
+                    {({ pressed }) => (
+                      <Box
+                        width={44}
+                        height={44}
+                        borderRadius="$full"
+                        backgroundColor={
+                          playingRecordingId === entry.recording_id
+                            ? PRONUNCIATION_COLOR
+                            : pressed
+                            ? '$coolGray200'
+                            : '$coolGray100'
+                        }
+                        alignItems="center"
+                        justifyContent="center"
+                      >
+                        {playingRecordingId === entry.recording_id ? (
+                          <Pause size={20} color="white" />
+                        ) : (
+                          <Play size={20} color={PRONUNCIATION_COLOR} />
+                        )}
+                      </Box>
+                    )}
+                  </Pressable>
+                </HStack>
+              </Box>
+            ))}
+          </VStack>
+        </Box>
+      )}
 
       {/* Action Buttons - Only for custom words */}
       {word.is_custom && !isEditing && (
