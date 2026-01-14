@@ -987,6 +987,23 @@ export async function resetAllProgress(): Promise<void> {
 }
 
 /**
+ * Insert a new audio recording
+ * @param recording Recording data to insert
+ * @returns The ID of the inserted recording
+ */
+export async function insertRecording(recording: NewRecording): Promise<number> {
+  const database = await getDatabase();
+
+  const result = await database.runAsync(
+    `INSERT INTO recordings (file_path, duration_ms, type, word_id)
+     VALUES (?, ?, ?, ?)`,
+    [recording.file_path, recording.duration_ms, recording.type, recording.word_id]
+  );
+
+  return result.lastInsertRowId;
+}
+
+/**
  * Get recordings, optionally filtered by type
  * @param type Optional recording type filter ('pronunciation' | 'external')
  */

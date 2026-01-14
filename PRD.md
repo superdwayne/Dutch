@@ -282,13 +282,13 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 **Description:** As a user, I want a dedicated screen to practice pronouncing words from my word list.
 
 **Acceptance Criteria:**
-- [ ] Display Dutch word to pronounce
-- [ ] Show English translation for context
-- [ ] Recording component integrated
-- [ ] "Next word" button to move to another word
-- [ ] Option to filter by category
-- [ ] Typecheck passes
-- [ ] Verify changes work on device/simulator
+- [x] Display Dutch word to pronounce
+- [x] Show English translation for context
+- [x] Recording component integrated
+- [x] "Next word" button to move to another word
+- [x] Option to filter by category
+- [x] Typecheck passes
+- [x] Verify changes work on device/simulator
 
 ### US-025: Integrate speech-to-text API for pronunciation
 **Description:** As a developer, I need to convert user recordings to text for comparison.

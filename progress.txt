@@ -594,3 +594,25 @@
   - Sound playback uses onPlaybackStatusUpdate callback for position tracking
   - FileSystem.deleteAsync() with idempotent: true safely removes files
 ---
+
+## Iteration 34 - Build pronunciation practice screen (US-024)
+- Created full PronunciationPracticeScreen with all required features:
+  - Displays Dutch word to pronounce with English translation for context
+  - Integrated PronunciationRecorder component for recording
+  - "Next Word" button to move to another word (loops back to first)
+  - "Random" button to jump to a random word
+  - Category filter dropdown to filter words by category
+  - Progress indicator showing "Word X of Y"
+- Added insertRecording() function to database.ts for saving pronunciation recordings
+- Screen saves recordings to database with type='pronunciation' and word_id
+- Uses useFocusEffect to reload words when screen gains focus
+- Handles empty state when no words available
+- Files added: None (updated existing placeholder)
+- Files changed: src/screens/PronunciationPracticeScreen.tsx, src/services/database.ts, PRD.md
+- Learnings for future iterations:
+  - PronunciationRecorder accepts wordId, onRecordingComplete, onRecordingDeleted callbacks
+  - insertRecording() takes NewRecording type with file_path, duration_ms, type, word_id
+  - Category filter uses zIndex for dropdown to appear above other content
+  - Random word selection uses do-while loop to ensure different word is selected
+  - useFocusEffect better than useEffect for data that should refresh on navigation
+---
