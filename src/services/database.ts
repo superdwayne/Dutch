@@ -1,5 +1,6 @@
 import * as SQLite from 'expo-sqlite';
 import type { Word, NewWord, Progress, NewProgress, ReviewHistory, NewReviewHistory } from '../types/database';
+import { allSeedVocabulary } from '../data/seedVocabulary';
 
 const DATABASE_NAME = 'dutch_vocabulary.db';
 
@@ -235,4 +236,37 @@ export async function getWordCount(category?: string): Promise<number> {
     'SELECT COUNT(*) as count FROM words'
   );
   return row?.count ?? 0;
+}
+
+/**
+ * Seed the database with preset vocabulary on first launch.
+ * Only seeds if no preset (non-custom) words exist.
+ */
+export async function seedVocabularyIfNeeded(): Promise<boolean> {
+  const database = await getDatabase();
+
+  // Check if we already have preset words (non-custom words)
+  const row = await database.getFirstAsync<{ count: number }>(
+    'SELECT COUNT(*) as count FROM words WHERE is_custom = 0'
+  );
+
+  const presetCount = row?.count ?? 0;
+
+  // Only seed if no preset words exist
+  if (presetCount === 0) {
+    await insertWords(allSeedVocabulary);
+    return true; // Seeding was performed
+  }
+
+  return false; // No seeding needed
+}
+
+/**
+ * Initialize database and seed vocabulary on first launch.
+ * This is the main entry point for app startup.
+ */
+export async function initializeDatabaseAndSeed(): Promise<{ seeded: boolean }> {
+  await initializeDatabase();
+  const seeded = await seedVocabularyIfNeeded();
+  return { seeded };
 }

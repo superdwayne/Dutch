@@ -53,13 +53,13 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 **Description:** As a user, I want preset vocabulary so I can start learning immediately without adding words manually.
 
 **Acceptance Criteria:**
-- [ ] Add "Common Words" category (50 most frequent words)
-- [ ] Add "Food & Drink" category (30 words)
-- [ ] Add "Travel" category (30 words)
-- [ ] Add "Numbers" category (20 words)
-- [ ] Add "Greetings & Phrases" category (20 words)
-- [ ] Seed data loads on first app launch
-- [ ] Typecheck passes
+- [x] Add "Common Words" category (50 most frequent words)
+- [x] Add "Food & Drink" category (30 words)
+- [x] Add "Travel" category (30 words)
+- [x] Add "Numbers" category (20 words)
+- [x] Add "Greetings & Phrases" category (20 words)
+- [x] Seed data loads on first app launch
+- [x] Typecheck passes
 
 ### US-005: Create home screen with navigation
 **Description:** As a user, I want a home screen so I can access different learning modes and features.

@@ -151,3 +151,37 @@
   - initializeDatabase() creates tables with CREATE TABLE IF NOT EXISTS (idempotent)
   - US-002 words table requirements were fulfilled by existing implementation
 ---
+
+## Iteration 12 - Create database schema for learning progress (US-003)
+- Added progress table for spaced repetition tracking (SM-2 algorithm data)
+- Added review_history table for individual review tracking and statistics
+- Added TypeScript types: Progress, NewProgress, ReviewHistory, NewReviewHistory
+- Files changed: src/types/database.ts, src/services/database.ts, PRD.md
+- Learnings for future iterations:
+  - progress table uses UNIQUE constraint on word_id (one progress record per word)
+  - review_history allows multiple entries per word_id (tracks all individual reviews)
+  - ease_factor is REAL type (float) for SM-2 algorithm decimal values
+  - correct/response_time_ms in review_history are INTEGER (boolean stored as 0/1)
+  - Foreign keys with ON DELETE CASCADE ensure cleanup when words are deleted
+  - Indexes on next_review_date and reviewed_at enable efficient date-based queries
+---
+
+## Iteration 13 - Seed preset Dutch vocabulary by category (US-004)
+- Created src/data/seedVocabulary.ts with 150 preset words across 5 categories:
+  - Common Words: 50 most frequent Dutch words
+  - Food & Drink: 30 food/beverage vocabulary
+  - Travel: 30 travel-related words
+  - Numbers: 20 number words (0-1000)
+  - Greetings & Phrases: 20 common phrases
+- Created seedVocabularyIfNeeded() to seed only on first launch (checks for is_custom=0 words)
+- Created initializeDatabaseAndSeed() as main entry point for app startup
+- Updated App.tsx to initialize database with useEffect on mount
+- Added loading state to App.tsx while database initializes
+- Files added: src/data/seedVocabulary.ts, src/data/index.ts
+- Files changed: App.tsx, src/services/database.ts, PRD.md
+- Learnings for future iterations:
+  - Seed check uses COUNT(*) WHERE is_custom=0 to detect first launch
+  - insertWords() loops through all words to insert (could be optimized with batch inserts)
+  - App shows loading state until database is ready
+  - All seed words have is_custom: false to distinguish from user-added words
+---
