@@ -567,3 +567,30 @@
   - SectionHeader component with optional "See All" action provides consistent UI pattern
   - WordItem and AudioFileItem components can be reused in future screens
 ---
+
+## Iteration 33 - Implement pronunciation recording component (US-023)
+- Created PronunciationRecorder component in src/components/PronunciationRecorder.tsx
+- Installed expo-av for audio recording and playback, expo-file-system for file deletion
+- Component features:
+  - Microphone button to start/stop recording with visual state change
+  - Pulsing animation indicator using react-native-reanimated during recording
+  - Maximum 10-second recording duration with auto-stop and progress bar
+  - Duration display and countdown warning when time is running low
+  - Playback controls: Play/Pause button with progress indicator
+  - Delete recording with confirmation dialog
+  - "Record Again" option to re-record
+- Uses Audio.Recording.createAsync() for recording and Audio.Sound.createAsync() for playback
+- Recording saved to local storage via expo-av (URI provided on completion)
+- onRecordingComplete callback provides URI and duration for parent integration
+- Files added: src/components/PronunciationRecorder.tsx
+- Files changed: src/components/index.ts, package.json, PRD.md
+- Learnings for future iterations:
+  - Audio.requestPermissionsAsync() for microphone permission before recording
+  - Audio.setAudioModeAsync({ allowsRecordingIOS: true }) required before recording on iOS
+  - Audio.RecordingOptionsPresets.HIGH_QUALITY provides good recording quality
+  - useSharedValue + withRepeat + withSequence for pulsing animation
+  - cancelAnimation() to stop running animations cleanly
+  - Recording URI obtained via recording.getURI() after stopAndUnloadAsync()
+  - Sound playback uses onPlaybackStatusUpdate callback for position tracking
+  - FileSystem.deleteAsync() with idempotent: true safely removes files
+---

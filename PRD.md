@@ -270,13 +270,13 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 **Description:** As a user, I want to record myself saying Dutch words so I can practice pronunciation.
 
 **Acceptance Criteria:**
-- [ ] Microphone button to start/stop recording
-- [ ] Visual recording indicator (waveform or pulsing icon)
-- [ ] Maximum recording duration of 10 seconds
-- [ ] Playback button to hear my recording
-- [ ] Save recording to local storage
-- [ ] Typecheck passes
-- [ ] Verify changes work on device/simulator
+- [x] Microphone button to start/stop recording
+- [x] Visual recording indicator (waveform or pulsing icon)
+- [x] Maximum recording duration of 10 seconds
+- [x] Playback button to hear my recording
+- [x] Save recording to local storage
+- [x] Typecheck passes
+- [x] Verify changes work on device/simulator
 
 ### US-024: Build pronunciation practice screen
 **Description:** As a user, I want a dedicated screen to practice pronouncing words from my word list.

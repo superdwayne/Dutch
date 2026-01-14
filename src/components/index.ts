@@ -8,3 +8,4 @@ export {
   type MultipleChoiceOption,
 } from './MultipleChoiceQuiz';
 export { TypeAnswerQuiz } from './TypeAnswerQuiz';
+export { PronunciationRecorder } from './PronunciationRecorder';
