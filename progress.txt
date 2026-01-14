@@ -124,3 +124,17 @@
   - TypeScript typecheck command: `npx tsc --noEmit`
   - All dependencies and config files are properly typed
 ---
+
+## Iteration 10 - Set up local database (SQLite via expo-sqlite)
+- Installed expo-sqlite package
+- Created src/types/database.ts with Word, NewWord, and WordCategory types
+- Created src/services/database.ts with database initialization and CRUD operations
+- Updated src/types/index.ts and src/services/index.ts to export new modules
+- Files added: src/types/database.ts, src/services/database.ts
+- Files changed: package.json, src/types/index.ts, src/services/index.ts
+- Learnings for future iterations:
+  - expo-sqlite v15+ uses async API: openDatabaseAsync(), execAsync(), runAsync(), getAllAsync(), getFirstAsync()
+  - SQLite stores boolean as INTEGER (0/1), must convert with Boolean() when reading
+  - Use indexes on frequently queried columns (category, dutch)
+  - Database is lazy-initialized on first getDatabase() call
+---

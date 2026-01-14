@@ -36,7 +36,7 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 **Description:** As a developer, I need to store vocabulary words so they persist on the device.
 
 **Acceptance Criteria:**
-- [ ] Set up local database (SQLite via expo-sqlite or similar)
+- [x] Set up local database (SQLite via expo-sqlite or similar)
 - [ ] Create words table: id, dutch, english, category, is_custom, created_at
 - [ ] Create migration/initialization script
 - [ ] Typecheck passes

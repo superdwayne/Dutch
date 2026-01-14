@@ -1,0 +1,192 @@
+import * as SQLite from 'expo-sqlite';
+import type { Word, NewWord } from '../types/database';
+
+const DATABASE_NAME = 'dutch_vocabulary.db';
+
+let db: SQLite.SQLiteDatabase | null = null;
+
+/**
+ * Get or create the database instance
+ */
+export async function getDatabase(): Promise<SQLite.SQLiteDatabase> {
+  if (db) {
+    return db;
+  }
+  db = await SQLite.openDatabaseAsync(DATABASE_NAME);
+  return db;
+}
+
+/**
+ * Initialize the database and create tables
+ */
+export async function initializeDatabase(): Promise<void> {
+  const database = await getDatabase();
+
+  // Create words table
+  await database.execAsync(`
+    CREATE TABLE IF NOT EXISTS words (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      dutch TEXT NOT NULL,
+      english TEXT NOT NULL,
+      category TEXT NOT NULL,
+      is_custom INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+  `);
+
+  // Create index on category for faster filtering
+  await database.execAsync(`
+    CREATE INDEX IF NOT EXISTS idx_words_category ON words(category);
+  `);
+
+  // Create index on dutch for duplicate checking
+  await database.execAsync(`
+    CREATE INDEX IF NOT EXISTS idx_words_dutch ON words(dutch);
+  `);
+}
+
+/**
+ * Insert a new word into the database
+ */
+export async function insertWord(word: NewWord): Promise<number> {
+  const database = await getDatabase();
+  const result = await database.runAsync(
+    'INSERT INTO words (dutch, english, category, is_custom) VALUES (?, ?, ?, ?)',
+    [word.dutch, word.english, word.category, word.is_custom ? 1 : 0]
+  );
+  return result.lastInsertRowId;
+}
+
+/**
+ * Insert multiple words into the database
+ */
+export async function insertWords(words: NewWord[]): Promise<void> {
+  const database = await getDatabase();
+
+  for (const word of words) {
+    await database.runAsync(
+      'INSERT INTO words (dutch, english, category, is_custom) VALUES (?, ?, ?, ?)',
+      [word.dutch, word.english, word.category, word.is_custom ? 1 : 0]
+    );
+  }
+}
+
+/**
+ * Get all words, optionally filtered by category
+ */
+export async function getWords(category?: string): Promise<Word[]> {
+  const database = await getDatabase();
+
+  if (category) {
+    const rows = await database.getAllAsync<Word>(
+      'SELECT id, dutch, english, category, is_custom, created_at FROM words WHERE category = ? ORDER BY dutch',
+      [category]
+    );
+    return rows.map(row => ({ ...row, is_custom: Boolean(row.is_custom) }));
+  }
+
+  const rows = await database.getAllAsync<Word>(
+    'SELECT id, dutch, english, category, is_custom, created_at FROM words ORDER BY dutch'
+  );
+  return rows.map(row => ({ ...row, is_custom: Boolean(row.is_custom) }));
+}
+
+/**
+ * Get a single word by ID
+ */
+export async function getWordById(id: number): Promise<Word | null> {
+  const database = await getDatabase();
+  const row = await database.getFirstAsync<Word>(
+    'SELECT id, dutch, english, category, is_custom, created_at FROM words WHERE id = ?',
+    [id]
+  );
+  if (row) {
+    return { ...row, is_custom: Boolean(row.is_custom) };
+  }
+  return null;
+}
+
+/**
+ * Check if a Dutch word already exists in the database
+ */
+export async function wordExists(dutch: string): Promise<boolean> {
+  const database = await getDatabase();
+  const row = await database.getFirstAsync<{ count: number }>(
+    'SELECT COUNT(*) as count FROM words WHERE dutch = ?',
+    [dutch]
+  );
+  return row ? row.count > 0 : false;
+}
+
+/**
+ * Update an existing word
+ */
+export async function updateWord(id: number, word: Partial<NewWord>): Promise<void> {
+  const database = await getDatabase();
+  const fields: string[] = [];
+  const values: (string | number)[] = [];
+
+  if (word.dutch !== undefined) {
+    fields.push('dutch = ?');
+    values.push(word.dutch);
+  }
+  if (word.english !== undefined) {
+    fields.push('english = ?');
+    values.push(word.english);
+  }
+  if (word.category !== undefined) {
+    fields.push('category = ?');
+    values.push(word.category);
+  }
+  if (word.is_custom !== undefined) {
+    fields.push('is_custom = ?');
+    values.push(word.is_custom ? 1 : 0);
+  }
+
+  if (fields.length > 0) {
+    values.push(id);
+    await database.runAsync(
+      `UPDATE words SET ${fields.join(', ')} WHERE id = ?`,
+      values
+    );
+  }
+}
+
+/**
+ * Delete a word by ID
+ */
+export async function deleteWord(id: number): Promise<void> {
+  const database = await getDatabase();
+  await database.runAsync('DELETE FROM words WHERE id = ?', [id]);
+}
+
+/**
+ * Get all unique categories
+ */
+export async function getCategories(): Promise<string[]> {
+  const database = await getDatabase();
+  const rows = await database.getAllAsync<{ category: string }>(
+    'SELECT DISTINCT category FROM words ORDER BY category'
+  );
+  return rows.map(row => row.category);
+}
+
+/**
+ * Get word count, optionally filtered by category
+ */
+export async function getWordCount(category?: string): Promise<number> {
+  const database = await getDatabase();
+
+  if (category) {
+    const row = await database.getFirstAsync<{ count: number }>(
+      'SELECT COUNT(*) as count FROM words WHERE category = ?',
+      [category]
+    );
+    return row?.count ?? 0;
+  }
+
+  const row = await database.getFirstAsync<{ count: number }>(
+    'SELECT COUNT(*) as count FROM words'
+  );
+  return row?.count ?? 0;
+}
