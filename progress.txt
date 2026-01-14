@@ -15,3 +15,15 @@
   - TypeScript is configured via tsconfig.json (extends expo/tsconfig.base)
   - Main entry point is index.ts which registers App.tsx
 ---
+
+## Iteration 2 - Install and configure gluestack-ui component library
+- Installed @gluestack-ui/themed, @gluestack-style/react, @gluestack-ui/config, react-native-svg
+- Updated App.tsx to wrap app with GluestackUIProvider and use gluestack components (Box, Text)
+- Files changed: package.json, App.tsx
+- Learnings for future iterations:
+  - Need to use --legacy-peer-deps flag due to React 19 peer dependency conflicts
+  - gluestack-ui requires three packages: @gluestack-ui/themed, @gluestack-style/react, @gluestack-ui/config
+  - react-native-svg is a required peer dependency
+  - GluestackUIProvider must wrap entire app with config prop
+  - Use Box instead of View, and import Text from gluestack-ui for styled components
+---
