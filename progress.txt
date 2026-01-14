@@ -361,3 +361,35 @@
   - Set editable={false} after answering to prevent input changes
   - Show correct answer in green box when user's answer is wrong
 ---
+
+## Iteration 23 - Implement quiz session screen (US-013)
+- Implemented full QuizScreen with mode toggle (Multiple Choice / Type Answer)
+- 10 questions per session (DEFAULT_SESSION_SIZE constant)
+- Progress bar showing current question with correct count
+- Records each answer to review_history via recordReviewWithSM2()
+- Updates spaced repetition data based on correct/incorrect responses
+- Shows results screen with score, percentage, and incorrect answers list
+- Files changed: src/screens/QuizScreen.tsx, PRD.md
+- Learnings for future iterations:
+  - Use key prop with word ID and index to force component remount on question change
+  - Load distractor options asynchronously for next question before transitioning
+  - waitingForNext state prevents double-taps during question transition
+  - Mode change triggers full session reload via loadWords()
+  - Performance message varies by percentage thresholds (90/70/50)
+  - ScrollView needed for results screen when incorrect answers list is long
+  - QuizAnswer interface tracks word, correct status, and user answer for review
+---
+
+## Iteration 24 - Build quiz results screen (US-014)
+- Added "Back to Home" button to the quiz results view in QuizScreen
+- Results view already had: score display, percentage with performance message, incorrect answers list, and "Try Again" button (from US-013)
+- Added navigation hook and type for tab navigation to Home screen
+- Added Home icon from lucide-react-native
+- Added homeButton style with indigo border and light indigo background
+- Files changed: src/screens/QuizScreen.tsx, PRD.md
+- Learnings for future iterations:
+  - Quiz results screen was mostly implemented in US-013 within QuizScreen component
+  - Use BottomTabNavigationProp<BottomTabParamList, 'Quiz'> for typed tab navigation
+  - navigation.navigate('Home') switches to Home tab from Quiz tab
+  - Import useNavigation from @react-navigation/native for tab screens
+---

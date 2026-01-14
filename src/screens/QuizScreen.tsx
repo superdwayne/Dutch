@@ -1,8 +1,10 @@
 import React, { useState, useCallback, useRef } from 'react';
 import { StyleSheet, Pressable, ScrollView } from 'react-native';
 import { Box, Text, VStack, HStack } from '@gluestack-ui/themed';
-import { useFocusEffect } from '@react-navigation/native';
-import { HelpCircle, Check, RefreshCw, ListChecks, Keyboard } from 'lucide-react-native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import { HelpCircle, Check, RefreshCw, ListChecks, Keyboard, Home } from 'lucide-react-native';
+import type { BottomTabParamList } from '../navigation/BottomTabNavigator';
 import {
   MultipleChoiceQuiz,
   TypeAnswerQuiz,
@@ -19,6 +21,7 @@ import type { Word } from '../types/database';
 const DEFAULT_SESSION_SIZE = 10;
 
 type QuizMode = 'multiple-choice' | 'type-answer';
+type QuizScreenNavigationProp = BottomTabNavigationProp<BottomTabParamList, 'Quiz'>;
 
 interface QuizAnswer {
   word: Word;
@@ -27,6 +30,7 @@ interface QuizAnswer {
 }
 
 export function QuizScreen() {
+  const navigation = useNavigation<QuizScreenNavigationProp>();
   const [mode, setMode] = useState<QuizMode>('multiple-choice');
   const [words, setWords] = useState<Word[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -276,6 +280,15 @@ export function QuizScreen() {
                 </Text>
               </HStack>
             </Pressable>
+
+            <Pressable style={styles.homeButton} onPress={() => navigation.navigate('Home')}>
+              <HStack space="sm" alignItems="center">
+                <Home size={20} color="#4f46e5" />
+                <Text color="$indigo600" fontWeight="$semibold">
+                  Back to Home
+                </Text>
+              </HStack>
+            </Pressable>
           </HStack>
         </VStack>
       </ScrollView>
@@ -401,5 +414,13 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: 28,
     borderRadius: 12,
+  },
+  homeButton: {
+    backgroundColor: '#e0e7ff',
+    paddingVertical: 14,
+    paddingHorizontal: 28,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: '#4f46e5',
   },
 });

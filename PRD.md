@@ -168,12 +168,12 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 **Description:** As a user, I want to see my quiz results so I know how well I performed.
 
 **Acceptance Criteria:**
-- [ ] Display score (e.g., 8/10 correct)
-- [ ] Percentage and performance message
-- [ ] List of incorrect answers with correct translations
-- [ ] "Try Again" and "Back to Home" buttons
-- [ ] Typecheck passes
-- [ ] Verify changes work on device/simulator
+- [x] Display score (e.g., 8/10 correct)
+- [x] Percentage and performance message
+- [x] List of incorrect answers with correct translations
+- [x] "Try Again" and "Back to Home" buttons
+- [x] Typecheck passes
+- [x] Verify changes work on device/simulator
 
 ### US-015: Create statistics dashboard screen
 **Description:** As a user, I want detailed statistics so I can track my learning progress over time.
