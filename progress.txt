@@ -701,3 +701,48 @@
   - ALTER TABLE for adding columns to existing tables (with try/catch for migrations)
   - NewRecording type requires all fields including nullable ones (title, description, original_filename)
 ---
+
+## Iteration 39 - Integrate transcription API for external audio (US-029)
+- Created src/services/transcription.ts with Google Cloud Speech-to-Text long-running API integration
+- Supports Dutch language (nl-NL) transcription
+- Uses longrunningrecognize API for audio up to 30 minutes with async polling
+- Returns timestamped transcript segments via enableWordTimeOffsets
+- Added TranscriptSegment type to database types and segments_json column to transcripts table
+- Added database functions: insertTranscript, getTranscriptByRecordingId, updateTranscript, deleteTranscript
+- Added getRecordingById, deleteRecording, getExternalRecordingsWithStatus helper functions
+- Files added: src/services/transcription.ts
+- Files changed: src/services/database.ts, src/services/index.ts, src/types/database.ts, PRD.md
+- Learnings for future iterations:
+  - Google Speech longrunningrecognize API handles audio >1 minute via async operation name polling
+  - Use enableWordTimeOffsets: true in config to get word-level timestamps
+  - Parse Google time format "1.500s" by removing 's' suffix and multiplying by 1000 for ms
+  - Group words into segments by punctuation or time gaps (>1s gap = new segment)
+  - Detect audio encoding from file extension (mp3, m4a, wav, flac, ogg)
+  - TranscriptSegment stores text, startTimeMs, endTimeMs, and confidence
+  - segments_json column stores JSON array of TranscriptSegment objects
+---
+
+## Iteration 40 - Build transcript viewer screen (US-030)
+- Implemented full TranscriptViewerScreen with all required features:
+  - Display full transcript text with timestamps for each segment
+  - Audio player controls: play/pause button, progress bar with seek
+  - Current segment highlighting during playback (indigo border and background)
+  - Tap any segment to jump to that point in audio and start playing
+- Features include:
+  - Loading state with ActivityIndicator while fetching data
+  - Error handling for missing recording or transcript
+  - Title display when available
+  - Time display (current / total duration)
+  - Segments parsed from segments_json or fallback to full text
+  - Automatic segment tracking based on current playback position
+  - Cleanup of audio resources on unmount/screen blur
+- Files changed: src/screens/TranscriptViewerScreen.tsx, PRD.md
+- Learnings for future iterations:
+  - Use Audio.Sound.createAsync with onPlaybackStatusUpdate callback for position tracking
+  - useFocusEffect cleanup to stop/unload sound when leaving screen
+  - findCurrentSegment() loops through segments to find which one contains current position
+  - Use StyleSheet.create for complex styles with pressed states
+  - Pressable with render prop for conditional styling: ({ pressed }) => [...]
+  - Progress bar seek needs @ts-ignore for accessing native event width
+  - Audio.setAudioModeAsync({ allowsRecordingIOS: false, playsInSilentModeIOS: true }) for playback
+---

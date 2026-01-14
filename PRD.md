@@ -350,12 +350,12 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 **Description:** As a user, I want to view transcripts so I can read along with the audio.
 
 **Acceptance Criteria:**
-- [ ] Display full transcript text with timestamps
-- [ ] Audio player controls (play, pause, seek)
-- [ ] Highlight current segment during playback
-- [ ] Tap segment to jump to that point in audio
-- [ ] Typecheck passes
-- [ ] Verify changes work on device/simulator
+- [x] Display full transcript text with timestamps
+- [x] Audio player controls (play, pause, seek)
+- [x] Highlight current segment during playback
+- [x] Tap segment to jump to that point in audio
+- [x] Typecheck passes
+- [x] Verify changes work on device/simulator
 
 ### US-031: Implement word highlighting in transcripts
 **Description:** As a user, I want to see which words I know vs. don't know in transcripts.
