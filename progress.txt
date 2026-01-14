@@ -323,3 +323,41 @@
   - Response time can be used to differentiate between quality 4/5 and 1/2
   - Export spaced repetition functions from services/index.ts for external use
 ---
+
+## Iteration 21 - Build multiple choice quiz component (US-011)
+- Created MultipleChoiceQuiz component in src/components/MultipleChoiceQuiz.tsx
+- Component displays Dutch word as question with category label
+- Shows 4 answer options (A, B, C, D) with 1 correct + 3 distractors
+- On selection: correct option turns green with checkmark, incorrect turns red with X icon
+- Added 1 second delay before calling onAnswer callback to show visual feedback
+- Added getDistractorWords() to database.ts - prioritizes same category, fills with random
+- Added shuffleArray() and createMultipleChoiceOptions() helper functions
+- Files added: src/components/MultipleChoiceQuiz.tsx
+- Files changed: src/components/index.ts, src/services/database.ts, PRD.md
+- Learnings for future iterations:
+  - Use hasAnswered state to track when user has selected an option
+  - Delay callback with setTimeout to show visual feedback before advancing
+  - Export type with `type` keyword for interface exports: `export { type MultipleChoiceOption }`
+  - getDistractorWords() excludes the target word and fills remaining slots if category has fewer words
+  - Fisher-Yates shuffle for randomizing option order
+---
+
+## Iteration 22 - Build type-the-answer quiz component (US-012)
+- Created TypeAnswerQuiz component in src/components/TypeAnswerQuiz.tsx
+- Component displays Dutch word as prompt with category label
+- Text input field for typing English translation
+- Submit button that checks the answer with case-insensitive comparison
+- normalizeAnswer() function: lowercase, trim, collapse whitespace
+- Visual feedback: green border/icon for correct, red for incorrect
+- Shows correct answer if user's answer is wrong
+- 1.5 second delay before onAnswer callback for visual feedback
+- Exported from src/components/index.ts
+- Files added: src/components/TypeAnswerQuiz.tsx
+- Files changed: src/components/index.ts, PRD.md
+- Learnings for future iterations:
+  - Use normalize function for case-insensitive comparison: lowercase + trim + collapse spaces
+  - TextInput with returnKeyType="done" and onSubmitEditing for keyboard submit
+  - autoCapitalize="none" and autoCorrect={false} for translation input
+  - Set editable={false} after answering to prevent input changes
+  - Show correct answer in green box when user's answer is wrong
+---

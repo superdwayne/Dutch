@@ -7,3 +7,4 @@ export {
   shuffleArray,
   type MultipleChoiceOption,
 } from './MultipleChoiceQuiz';
+export { TypeAnswerQuiz } from './TypeAnswerQuiz';

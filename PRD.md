@@ -144,13 +144,13 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 **Description:** As a user, I want to type translations so I can practice active recall.
 
 **Acceptance Criteria:**
-- [ ] Display Dutch word as prompt
-- [ ] Text input for typing English translation
-- [ ] Submit button to check answer
-- [ ] Case-insensitive comparison
-- [ ] Show correct answer if wrong
-- [ ] Typecheck passes
-- [ ] Verify changes work on device/simulator
+- [x] Display Dutch word as prompt
+- [x] Text input for typing English translation
+- [x] Submit button to check answer
+- [x] Case-insensitive comparison
+- [x] Show correct answer if wrong
+- [x] Typecheck passes
+- [x] Verify changes work on device/simulator
 
 ### US-013: Implement quiz session screen
 **Description:** As a user, I want a quiz session so I can test myself on multiple words.
