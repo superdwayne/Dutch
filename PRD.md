@@ -26,7 +26,7 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 - [x] Install and configure gluestack-ui component library
 - [x] Install and configure NativeWind (Tailwind CSS)
 - [x] Install Lucide React Native for icons
-- [ ] Install React Native Reanimated for animations
+- [x] Install React Native Reanimated for animations
 - [ ] Configure React Navigation with bottom tabs
 - [ ] Set up folder structure (screens, components, services, hooks, types, constants)
 - [ ] Configure dark mode theming support

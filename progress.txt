@@ -59,3 +59,15 @@
   - Icons accept size and color props: <BookOpen size={48} color="#4f46e5" />
   - react-native-svg is already installed (required by gluestack-ui), so Lucide works immediately
 ---
+
+## Iteration 5 - Install React Native Reanimated for animations
+- Installed react-native-reanimated package
+- Updated babel.config.js to add react-native-reanimated/plugin (must be last in plugins array)
+- Updated App.tsx to demonstrate Reanimated with spring animation on icon
+- Files changed: package.json, babel.config.js, App.tsx
+- Learnings for future iterations:
+  - react-native-reanimated/plugin must be listed last in babel plugins array
+  - Use useSharedValue, useAnimatedStyle, withSpring for basic animations
+  - Wrap components in Animated.View for animated styles
+  - Install with --legacy-peer-deps for React 19 compatibility
+---
