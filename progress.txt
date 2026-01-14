@@ -71,3 +71,18 @@
   - Wrap components in Animated.View for animated styles
   - Install with --legacy-peer-deps for React 19 compatibility
 ---
+
+## Iteration 6 - Configure React Navigation with bottom tabs
+- Installed @react-navigation/native, @react-navigation/bottom-tabs, react-native-screens, react-native-safe-area-context
+- Created src/screens/ directory with 5 placeholder screens: HomeScreen, LearnScreen, QuizScreen, AudioScreen, StatsScreen
+- Created src/navigation/BottomTabNavigator.tsx with typed bottom tab navigator
+- Updated App.tsx to wrap app with NavigationContainer and use BottomTabNavigator
+- Files added: src/screens/*.tsx, src/navigation/BottomTabNavigator.tsx, src/navigation/index.ts, src/screens/index.ts
+- Files changed: package.json, App.tsx
+- Learnings for future iterations:
+  - React Navigation requires: @react-navigation/native, @react-navigation/bottom-tabs, react-native-screens, react-native-safe-area-context
+  - Use createBottomTabNavigator<ParamList>() for typed navigation
+  - NavigationContainer must wrap the entire navigation tree
+  - Tab icons use Lucide icons with color prop from tabBarIcon
+  - Use --legacy-peer-deps for React 19 compatibility
+---
