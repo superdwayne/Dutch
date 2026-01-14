@@ -385,11 +385,11 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 **Description:** As a developer, I need to auto-translate Dutch words to English for vocabulary extraction.
 
 **Acceptance Criteria:**
-- [ ] Integrate translation API (Google Translate or DeepL)
-- [ ] Batch translation support (multiple words at once)
-- [ ] Dutch to English translation
-- [ ] Cache translations to reduce API calls
-- [ ] Typecheck passes
+- [x] Integrate translation API (Google Translate or DeepL)
+- [x] Batch translation support (multiple words at once)
+- [x] Dutch to English translation
+- [x] Cache translations to reduce API calls
+- [x] Typecheck passes
 
 ### US-034: Build audio library management screen
 **Description:** As a user, I want to manage my uploaded audio files.

@@ -7,3 +7,4 @@ export * from './speechToText';
 export * from './pronunciationScoring';
 export * from './transcription';
 export * from './wordHighlighting';
+export * from './translation';

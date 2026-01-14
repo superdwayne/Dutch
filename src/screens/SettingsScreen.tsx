@@ -1,7 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import { ScrollView, Switch, Alert, Platform, StyleSheet, Pressable, TextInput } from 'react-native';
 import { Box, Text, VStack, HStack, Divider } from '@gluestack-ui/themed';
-import { Bell, Clock, ChevronRight, Info, Hash, RotateCcw, Key, Check, X } from 'lucide-react-native';
+import { Bell, Clock, ChevronRight, Info, Hash, RotateCcw, Key, Check, X, Languages } from 'lucide-react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import {
@@ -21,6 +21,11 @@ import {
 } from '../services/settings';
 import { resetAllProgress } from '../services/database';
 import { hasApiKey, saveApiKey, deleteApiKey } from '../services/speechToText';
+import {
+  hasTranslationApiKey,
+  saveTranslationApiKey,
+  deleteTranslationApiKey,
+} from '../services/translation';
 
 export function SettingsScreen() {
   const [reminderEnabled, setReminderEnabled] = useState(false);
@@ -31,11 +36,17 @@ export function SettingsScreen() {
   const [showQuizLengthPicker, setShowQuizLengthPicker] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  // API Key state
+  // Speech API Key state
   const [hasStoredApiKey, setHasStoredApiKey] = useState(false);
   const [showApiKeyInput, setShowApiKeyInput] = useState(false);
   const [apiKeyInput, setApiKeyInput] = useState('');
   const [savingApiKey, setSavingApiKey] = useState(false);
+
+  // Translation API Key state
+  const [hasStoredTranslationKey, setHasStoredTranslationKey] = useState(false);
+  const [showTranslationKeyInput, setShowTranslationKeyInput] = useState(false);
+  const [translationKeyInput, setTranslationKeyInput] = useState('');
+  const [savingTranslationKey, setSavingTranslationKey] = useState(false);
 
   const appVersion = getAppVersion();
 
@@ -48,10 +59,11 @@ export function SettingsScreen() {
 
   const loadSettings = async () => {
     try {
-      const [reminderSettings, savedQuizLength, apiKeyConfigured] = await Promise.all([
+      const [reminderSettings, savedQuizLength, apiKeyConfigured, translationKeyConfigured] = await Promise.all([
         getReminderSettings(),
         getQuizLength(),
         hasApiKey(),
+        hasTranslationApiKey(),
       ]);
 
       setReminderEnabled(reminderSettings.enabled);
@@ -59,6 +71,7 @@ export function SettingsScreen() {
       setReminderMinute(reminderSettings.minute);
       setQuizLength(savedQuizLength);
       setHasStoredApiKey(apiKeyConfigured);
+      setHasStoredTranslationKey(translationKeyConfigured);
     } catch (error) {
       console.error('Failed to load settings:', error);
     } finally {
@@ -227,6 +240,60 @@ export function SettingsScreen() {
   const handleCancelApiKeyInput = () => {
     setShowApiKeyInput(false);
     setApiKeyInput('');
+  };
+
+  const handleSaveTranslationKey = async () => {
+    const trimmedKey = translationKeyInput.trim();
+    if (!trimmedKey) {
+      Alert.alert('Error', 'Please enter an API key.');
+      return;
+    }
+
+    setSavingTranslationKey(true);
+    try {
+      await saveTranslationApiKey(trimmedKey);
+      setHasStoredTranslationKey(true);
+      setShowTranslationKeyInput(false);
+      setTranslationKeyInput('');
+      Alert.alert('Success', 'Translation API key saved successfully.');
+    } catch (error) {
+      console.error('Failed to save translation API key:', error);
+      Alert.alert('Error', 'Failed to save API key. Please try again.');
+    } finally {
+      setSavingTranslationKey(false);
+    }
+  };
+
+  const handleDeleteTranslationKey = () => {
+    Alert.alert(
+      'Remove API Key',
+      'Are you sure you want to remove your Google Cloud Translation API key? Auto-translation of extracted words will be disabled.',
+      [
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
+        {
+          text: 'Remove',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await deleteTranslationApiKey();
+              setHasStoredTranslationKey(false);
+              Alert.alert('Success', 'Translation API key removed.');
+            } catch (error) {
+              console.error('Failed to delete translation API key:', error);
+              Alert.alert('Error', 'Failed to remove API key. Please try again.');
+            }
+          },
+        },
+      ]
+    );
+  };
+
+  const handleCancelTranslationKeyInput = () => {
+    setShowTranslationKeyInput(false);
+    setTranslationKeyInput('');
   };
 
   if (loading) {
@@ -502,6 +569,116 @@ export function SettingsScreen() {
           <Info size={16} color="#6b7280" />
           <Text fontSize="$sm" color="$coolGray500" flex={1}>
             An API key is required for AI-powered pronunciation feedback. Get one from Google Cloud Console.
+          </Text>
+        </HStack>
+
+        {/* Translation Section */}
+        <Box bg="$white" borderRadius="$lg" overflow="hidden" mb="$6">
+          <Box px="$4" py="$3" bg="$coolGray100">
+            <Text fontSize="$sm" fontWeight="$semibold" color="$coolGray600" textTransform="uppercase">
+              Translation
+            </Text>
+          </Box>
+
+          {/* Translation API Key Status */}
+          <Pressable onPress={() => !hasStoredTranslationKey && setShowTranslationKeyInput(true)}>
+            <Box px="$4" py="$4" borderBottomWidth={showTranslationKeyInput ? 1 : 0} borderBottomColor="$coolGray100">
+              <HStack justifyContent="space-between" alignItems="center">
+                <HStack space="md" alignItems="center" flex={1}>
+                  <Box
+                    w="$10"
+                    h="$10"
+                    borderRadius="$full"
+                    bg={hasStoredTranslationKey ? '$green100' : '$amber100'}
+                    justifyContent="center"
+                    alignItems="center"
+                  >
+                    <Languages size={20} color={hasStoredTranslationKey ? '#16a34a' : '#d97706'} />
+                  </Box>
+                  <VStack flex={1}>
+                    <Text fontSize="$md" fontWeight="$medium" color="$coolGray900">
+                      Google Cloud Translation API
+                    </Text>
+                    <Text fontSize="$sm" color={hasStoredTranslationKey ? '$green600' : '$amber600'}>
+                      {hasStoredTranslationKey ? 'API key configured' : 'Not configured'}
+                    </Text>
+                  </VStack>
+                </HStack>
+                {hasStoredTranslationKey ? (
+                  <Pressable onPress={handleDeleteTranslationKey}>
+                    <Box px="$3" py="$1" borderRadius="$md" bg="$red100">
+                      <Text fontSize="$xs" fontWeight="$medium" color="$red600">
+                        Remove
+                      </Text>
+                    </Box>
+                  </Pressable>
+                ) : (
+                  <ChevronRight size={20} color="#9ca3af" />
+                )}
+              </HStack>
+            </Box>
+          </Pressable>
+
+          {/* Translation API Key Input */}
+          {showTranslationKeyInput && (
+            <Box px="$4" py="$4">
+              <VStack space="md">
+                <Text fontSize="$sm" color="$coolGray600">
+                  Enter your Google Cloud Translation API key to enable auto-translation of extracted words.
+                </Text>
+                <TextInput
+                  style={styles.apiKeyInput}
+                  placeholder="Enter API key..."
+                  placeholderTextColor="#9ca3af"
+                  value={translationKeyInput}
+                  onChangeText={setTranslationKeyInput}
+                  secureTextEntry
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                />
+                <HStack space="sm" justifyContent="flex-end">
+                  <Pressable onPress={handleCancelTranslationKeyInput} disabled={savingTranslationKey}>
+                    <Box
+                      px="$4"
+                      py="$2"
+                      borderRadius="$md"
+                      bg="$coolGray100"
+                      flexDirection="row"
+                      alignItems="center"
+                    >
+                      <X size={16} color="#6b7280" />
+                      <Text fontSize="$sm" color="$coolGray600" ml="$1">
+                        Cancel
+                      </Text>
+                    </Box>
+                  </Pressable>
+                  <Pressable onPress={handleSaveTranslationKey} disabled={savingTranslationKey || !translationKeyInput.trim()}>
+                    <Box
+                      px="$4"
+                      py="$2"
+                      borderRadius="$md"
+                      bg={translationKeyInput.trim() ? '$indigo500' : '$coolGray300'}
+                      flexDirection="row"
+                      alignItems="center"
+                      opacity={savingTranslationKey ? 0.5 : 1}
+                    >
+                      <Check size={16} color="#ffffff" />
+                      <Text fontSize="$sm" color="$white" ml="$1">
+                        {savingTranslationKey ? 'Saving...' : 'Save'}
+                      </Text>
+                    </Box>
+                  </Pressable>
+                </HStack>
+              </VStack>
+            </Box>
+          )}
+        </Box>
+
+        {/* Translation API Key Info Note */}
+        <HStack space="sm" alignItems="flex-start" px="$2" mb="$6">
+          <Info size={16} color="#6b7280" />
+          <Text fontSize="$sm" color="$coolGray500" flex={1}>
+            An API key is required for auto-translating words extracted from audio transcripts. Get one from Google Cloud Console.
           </Text>
         </HStack>
 

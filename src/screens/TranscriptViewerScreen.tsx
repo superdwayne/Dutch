@@ -15,6 +15,11 @@ import {
   type HighlightStats,
   type ExtractedWord,
 } from '../services/wordHighlighting';
+import {
+  translateWords,
+  hasTranslationApiKey,
+  type BatchTranslationResult,
+} from '../services/translation';
 import type { Recording, Transcript, TranscriptSegment, NewWord } from '../types/database';
 
 type TranscriptViewerRouteProp = RouteProp<RootStackParamList, 'TranscriptViewer'>;
@@ -56,6 +61,8 @@ export function TranscriptViewerScreen() {
   const [extractedWords, setExtractedWords] = useState<ExtractedWord[]>([]);
   const [selectedWords, setSelectedWords] = useState<Set<string>>(new Set());
   const [addingWords, setAddingWords] = useState(false);
+  const [translatingWords, setTranslatingWords] = useState(false);
+  const [translationError, setTranslationError] = useState<string | null>(null);
 
   // Audio playback state
   const [isPlaying, setIsPlaying] = useState(false);
@@ -285,10 +292,10 @@ export function TranscriptViewerScreen() {
           continue;
         }
 
-        // Add word with placeholder translation (will be translated by US-033)
+        // Add word with translation (or placeholder if not available)
         const newWord: NewWord = {
           dutch: word.normalizedWord,
-          english: word.translation || '[pending translation]',
+          english: word.translation || '[no translation]',
           category: 'From Audio',
           is_custom: true,
         };
@@ -365,15 +372,49 @@ export function TranscriptViewerScreen() {
   }, [segments, knownWordsSet]);
 
   /**
-   * Open the extract words modal
+   * Open the extract words modal and fetch translations
    */
-  const openExtractModal = useCallback(() => {
+  const openExtractModal = useCallback(async () => {
     if (!highlightData) return;
 
     const words = extractUnknownWords(highlightData.stats);
     setExtractedWords(words);
     setSelectedWords(new Set()); // Clear previous selections
+    setTranslationError(null);
     setExtractModalVisible(true);
+
+    // Check if translation API key is configured
+    const hasApiKey = await hasTranslationApiKey();
+    if (!hasApiKey) {
+      setTranslationError('Translation API key not configured. Add it in Settings to auto-translate words.');
+      return;
+    }
+
+    // Fetch translations for all unknown words
+    setTranslatingWords(true);
+    try {
+      const wordsToTranslate = words.map(w => w.normalizedWord);
+      const result = await translateWords(wordsToTranslate);
+
+      if (result.success || result.translations.size > 0) {
+        // Update extracted words with translations
+        setExtractedWords(prevWords =>
+          prevWords.map(word => ({
+            ...word,
+            translation: result.translations.get(word.normalizedWord) || word.translation,
+          }))
+        );
+      }
+
+      if (!result.success && result.error) {
+        setTranslationError('Some translations failed. Words can still be added without translations.');
+      }
+    } catch (err) {
+      console.error('Translation error:', err);
+      setTranslationError('Failed to translate words. You can still add them manually.');
+    } finally {
+      setTranslatingWords(false);
+    }
   }, [highlightData]);
 
   // Loading state
@@ -770,13 +811,29 @@ export function TranscriptViewerScreen() {
             </HStack>
 
             {/* Select All / Deselect All */}
-            <HStack justifyContent="flex-end" marginTop="$3" space="md">
-              <Pressable onPress={selectAllWords}>
-                <Text fontSize="$sm" color="$indigo600" fontWeight="$medium">Select All</Text>
-              </Pressable>
-              <Pressable onPress={deselectAllWords}>
-                <Text fontSize="$sm" color="$coolGray500" fontWeight="$medium">Deselect All</Text>
-              </Pressable>
+            <HStack justifyContent="space-between" alignItems="center" marginTop="$3">
+              {/* Translation status */}
+              {translatingWords ? (
+                <HStack space="xs" alignItems="center">
+                  <ActivityIndicator size="small" color="#4f46e5" />
+                  <Text fontSize="$xs" color="$indigo600">Translating...</Text>
+                </HStack>
+              ) : translationError ? (
+                <Text fontSize="$xs" color="$amber600" flex={1} numberOfLines={2}>
+                  {translationError}
+                </Text>
+              ) : (
+                <Box />
+              )}
+
+              <HStack space="md">
+                <Pressable onPress={selectAllWords}>
+                  <Text fontSize="$sm" color="$indigo600" fontWeight="$medium">Select All</Text>
+                </Pressable>
+                <Pressable onPress={deselectAllWords}>
+                  <Text fontSize="$sm" color="$coolGray500" fontWeight="$medium">Deselect All</Text>
+                </Pressable>
+              </HStack>
             </HStack>
           </Box>
 
@@ -817,8 +874,12 @@ export function TranscriptViewerScreen() {
                       <Text fontSize="$md" fontWeight="$semibold" color="$coolGray900">
                         {item.normalizedWord}
                       </Text>
-                      <Text fontSize="$xs" color="$coolGray500">
-                        {item.translation || 'Translation pending...'}
+                      <Text
+                        fontSize="$xs"
+                        color={item.translation ? '$green600' : '$coolGray400'}
+                        fontStyle={item.translation ? 'normal' : 'italic'}
+                      >
+                        {item.translation || (translatingWords ? 'Translating...' : 'No translation')}
                       </Text>
                     </VStack>
                   </HStack>
@@ -853,7 +914,10 @@ export function TranscriptViewerScreen() {
             borderTopColor="$coolGray200"
           >
             <Text fontSize="$xs" color="$coolGray500" textAlign="center">
-              Words will be added with category "From Audio". Translations will be filled automatically once the translation API is configured.
+              Words will be added with category "From Audio".{' '}
+              {translationError
+                ? 'Configure the Translation API key in Settings for auto-translation.'
+                : 'Translations are auto-filled via Google Translate.'}
             </Text>
           </Box>
         </Box>
