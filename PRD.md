@@ -110,13 +110,13 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 **Description:** As a user, I want to study flashcards in a session so I can review multiple words.
 
 **Acceptance Criteria:**
-- [ ] Learn screen shows flashcard component
-- [ ] "Know it" and "Still learning" buttons after reveal
-- [ ] Progress indicator (e.g., 5/20 cards)
-- [ ] Session pulls words due for review first, then random
-- [ ] Records response to review_history table
-- [ ] Typecheck passes
-- [ ] Verify changes work on device/simulator
+- [x] Learn screen shows flashcard component
+- [x] "Know it" and "Still learning" buttons after reveal
+- [x] Progress indicator (e.g., 5/20 cards)
+- [x] Session pulls words due for review first, then random
+- [x] Records response to review_history table
+- [x] Typecheck passes
+- [x] Verify changes work on device/simulator
 
 ### US-010: Implement spaced repetition algorithm (SM-2)
 **Description:** As a user, I want smart scheduling so words I struggle with appear more often.

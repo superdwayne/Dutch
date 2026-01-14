@@ -297,6 +297,95 @@ export async function getWordsDueForReviewCount(): Promise<number> {
 }
 
 /**
+ * Get words for a learning session.
+ * Prioritizes words due for review, then adds random words.
+ * @param limit Maximum number of words to return
+ */
+export async function getWordsForLearningSession(limit: number = 20): Promise<Word[]> {
+  const database = await getDatabase();
+  const today = new Date().toISOString().split('T')[0];
+
+  // Get words due for review (have progress entry and are due)
+  const dueWords = await database.getAllAsync<Word>(
+    `SELECT w.id, w.dutch, w.english, w.category, w.is_custom, w.created_at
+     FROM words w
+     INNER JOIN progress p ON w.id = p.word_id
+     WHERE p.next_review_date <= ?
+     ORDER BY p.next_review_date ASC
+     LIMIT ?`,
+    [today, limit]
+  );
+
+  const dueWithBool = dueWords.map(row => ({ ...row, is_custom: Boolean(row.is_custom) }));
+
+  // If we have enough due words, return them
+  if (dueWithBool.length >= limit) {
+    return dueWithBool.slice(0, limit);
+  }
+
+  // Get word IDs already selected
+  const selectedIds = new Set(dueWithBool.map(w => w.id));
+  const remainingCount = limit - dueWithBool.length;
+
+  // Get words that have never been reviewed (no progress entry)
+  const neverReviewedWords = await database.getAllAsync<Word>(
+    `SELECT w.id, w.dutch, w.english, w.category, w.is_custom, w.created_at
+     FROM words w
+     WHERE NOT EXISTS (SELECT 1 FROM progress p WHERE p.word_id = w.id)
+     ORDER BY RANDOM()
+     LIMIT ?`,
+    [remainingCount]
+  );
+
+  const neverReviewedWithBool = neverReviewedWords.map(row => ({ ...row, is_custom: Boolean(row.is_custom) }));
+
+  // Add never-reviewed words
+  for (const word of neverReviewedWithBool) {
+    if (!selectedIds.has(word.id)) {
+      dueWithBool.push(word);
+      selectedIds.add(word.id);
+    }
+  }
+
+  // If still need more words, get random words not yet selected
+  if (dueWithBool.length < limit) {
+    const stillNeeded = limit - dueWithBool.length;
+    const excludeIds = Array.from(selectedIds);
+    const placeholders = excludeIds.map(() => '?').join(',');
+
+    const randomWords = await database.getAllAsync<Word>(
+      `SELECT id, dutch, english, category, is_custom, created_at
+       FROM words
+       WHERE id NOT IN (${placeholders || '-1'})
+       ORDER BY RANDOM()
+       LIMIT ?`,
+      [...excludeIds, stillNeeded]
+    );
+
+    const randomWithBool = randomWords.map(row => ({ ...row, is_custom: Boolean(row.is_custom) }));
+    dueWithBool.push(...randomWithBool);
+  }
+
+  return dueWithBool;
+}
+
+/**
+ * Record a review in the review_history table
+ */
+export async function recordReview(
+  wordId: number,
+  correct: boolean,
+  responseTimeMs: number
+): Promise<number> {
+  const database = await getDatabase();
+  const result = await database.runAsync(
+    'INSERT INTO review_history (word_id, correct, response_time_ms) VALUES (?, ?, ?)',
+    [wordId, correct ? 1 : 0, responseTimeMs]
+  );
+  return result.lastInsertRowId;
+}
+
+/**
  * Calculate the current daily streak (consecutive days with reviews)
  */
 export async function getDailyStreak(): Promise<number> {

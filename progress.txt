@@ -285,3 +285,21 @@
   - perspective: 1000 in transform array creates 3D effect
   - Card dimensions should be calculated from screen width for responsiveness
 ---
+
+## Iteration 19 - Implement flashcard learning session (US-009)
+- Implemented full learning session with flashcards on LearnScreen
+- Added "Know It" and "Still Learning" buttons that appear after card is flipped
+- Added progress indicator showing "Card X of Y" and progress bar
+- Added session complete screen with accuracy percentage and known/learning counts
+- Added getWordsForLearningSession() to database.ts - prioritizes due words, then never-reviewed, then random
+- Added recordReview() function to database.ts - saves to review_history table with correct flag and response time
+- Used useRef to track card show time for response time calculation
+- Files changed: src/screens/LearnScreen.tsx, src/services/database.ts, PRD.md
+- Learnings for future iterations:
+  - getWordsForLearningSession() uses three-tier query: due words (by next_review_date), never-reviewed, then random fill
+  - recordReview() takes wordId, correct boolean, and responseTimeMs to save to review_history
+  - useRef is good for tracking timing data without causing re-renders
+  - useFocusEffect reloads words each time screen gains focus (starts fresh session)
+  - Session state managed with: words[], currentIndex, isFlipped, sessionComplete, knownCount
+  - Progress bar width calculated as percentage: `${((currentIndex + 1) / words.length) * 100}%`
+---
