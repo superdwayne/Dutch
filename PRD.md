@@ -395,13 +395,13 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 **Description:** As a user, I want to manage my uploaded audio files.
 
 **Acceptance Criteria:**
-- [ ] List all uploaded audio files with titles and durations
-- [ ] Show transcription status (pending, complete, failed)
-- [ ] Tap to open transcript viewer
-- [ ] Delete button with confirmation
-- [ ] Sort by date added
-- [ ] Typecheck passes
-- [ ] Verify changes work on device/simulator
+- [x] List all uploaded audio files with titles and durations
+- [x] Show transcription status (pending, complete, failed)
+- [x] Tap to open transcript viewer
+- [x] Delete button with confirmation
+- [x] Sort by date added
+- [x] Typecheck passes
+- [x] Verify changes work on device/simulator
 
 ### US-035: Add pronunciation statistics to dashboard
 **Description:** As a user, I want to see my pronunciation progress in statistics.
