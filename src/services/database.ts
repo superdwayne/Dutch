@@ -812,6 +812,49 @@ export async function getTimeStats(): Promise<TimeStats> {
 }
 
 /**
+ * Word learning statistics
+ */
+export interface WordStats {
+  timesReviewed: number;
+  timesCorrect: number;
+  accuracy: number;
+  lastReviewed: string | null;
+}
+
+/**
+ * Get learning statistics for a specific word
+ */
+export async function getWordStats(wordId: number): Promise<WordStats> {
+  const database = await getDatabase();
+
+  const row = await database.getFirstAsync<{
+    total: number;
+    correct: number;
+    last_reviewed: string | null;
+  }>(
+    `SELECT
+       COUNT(*) as total,
+       SUM(correct) as correct,
+       MAX(reviewed_at) as last_reviewed
+     FROM review_history
+     WHERE word_id = ?`,
+    [wordId]
+  );
+
+  const timesReviewed = row?.total ?? 0;
+  const timesCorrect = row?.correct ?? 0;
+  const accuracy = timesReviewed > 0 ? Math.round((timesCorrect / timesReviewed) * 100) : 0;
+  const lastReviewed = row?.last_reviewed ?? null;
+
+  return {
+    timesReviewed,
+    timesCorrect,
+    accuracy,
+    lastReviewed,
+  };
+}
+
+/**
  * Get review counts per day for the last 7 days (for line chart)
  */
 export async function getReviewsPerDay(days: number = 7): Promise<DailyReviewCount[]> {

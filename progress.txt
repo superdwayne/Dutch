@@ -435,3 +435,48 @@
   - useEffect watching route.params updates state when navigating with different params
   - ChevronRight icon indicates tappable items navigating to detail views
 ---
+
+## Iteration 27 - Add time-based statistics (US-017)
+- Added time-based statistics functions to database.ts:
+  - getTotalTimeSpent(): sum of response_time_ms from review_history
+  - getAverageSessionDuration(): groups reviews into sessions (30-min gaps), calculates average
+  - getWordsReviewedCount(period): count for 'today', 'week', 'month'
+  - getTimeStats(): consolidated call for all time stats
+  - getReviewsPerDay(days): returns daily review counts for charts
+- Updated StatsScreen with:
+  - Time Statistics section: total time, average session duration
+  - Words Reviewed counts: today/this week/this month
+  - SimpleLineChart component: custom SVG-based line chart
+  - 7-day review history visualization
+- Removed victory-native (required @shopify/react-native-skia which is heavy)
+- Created SimpleLineChart using react-native-svg instead
+- Files changed: src/services/database.ts, src/screens/StatsScreen.tsx, package.json, PRD.md
+- Learnings for future iterations:
+  - victory-native v41+ has completely different API, requires Skia (heavy dependency)
+  - Use react-native-svg directly for simple charts (Path, Circle, Line, Text)
+  - Session duration calculated by grouping reviews with 30-min gaps
+  - date() SQLite function extracts date from datetime for grouping
+  - Map data structure useful for filling in missing dates with 0 counts
+  - SVG Path d attribute: M for move, L for line (e.g., "M x y L x y L x y")
+  - formatDuration() helper converts ms to human-readable "1h 30m" format
+---
+
+## Iteration 28 - Implement word detail/edit screen (US-018)
+- Created WordDetailScreen component displaying word details and learning statistics
+- Added getWordStats() function to database.ts for fetching word-specific statistics
+- Updated WordListScreen to make word items tappable with navigation to detail screen
+- Added WordDetail route to RootNavigator with proper typing
+- Implemented edit functionality with inline form for custom words only
+- Implemented delete functionality with confirmation dialog for custom words only
+- Learning stats display: times reviewed, accuracy percentage, last reviewed date
+- Files added: src/screens/WordDetailScreen.tsx
+- Files changed: src/services/database.ts, src/navigation/RootNavigator.tsx, src/screens/WordListScreen.tsx, src/screens/index.ts, PRD.md
+- Learnings for future iterations:
+  - Use Pressable with render prop for press state styling: `({ pressed }) => (...)`
+  - WordStats query: COUNT(*), SUM(correct), MAX(reviewed_at) for word statistics
+  - RootStackParamList requires `{ wordId: number }` type for WordDetail params
+  - ChevronRight icon provides visual affordance for tappable list items
+  - Edit/Delete buttons should only appear for is_custom words
+  - Use Alert.alert with style: 'destructive' for delete confirmation
+  - Inline editing mode: toggle isEditing state, pre-populate TextInput values
+---

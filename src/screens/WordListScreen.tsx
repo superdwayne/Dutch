@@ -4,7 +4,7 @@ import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/nativ
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RouteProp } from '@react-navigation/native';
 import { Box, Text, VStack, HStack, Heading } from '@gluestack-ui/themed';
-import { Search, ChevronDown, Star, X, Plus } from 'lucide-react-native';
+import { Search, ChevronDown, Star, X, Plus, ChevronRight } from 'lucide-react-native';
 import { getWords, getCategories } from '../services/database';
 import type { Word } from '../types/database';
 import type { RootStackParamList } from '../navigation/RootNavigator';
@@ -14,53 +14,61 @@ const CUSTOM_BADGE_COLOR = '#f59e0b';
 
 interface WordItemProps {
   word: Word;
+  onPress: () => void;
 }
 
-function WordItem({ word }: WordItemProps) {
+function WordItem({ word, onPress }: WordItemProps) {
   return (
-    <Box
-      backgroundColor="$white"
-      borderRadius="$lg"
-      padding="$4"
-      marginHorizontal="$4"
-      marginBottom="$2"
-      shadowColor="$black"
-      shadowOffset={{ width: 0, height: 1 }}
-      shadowOpacity={0.05}
-      shadowRadius={2}
-      sx={{ elevation: 1 }}
-    >
-      <HStack justifyContent="space-between" alignItems="center">
-        <VStack flex={1}>
-          <HStack alignItems="center" space="sm">
-            <Text fontSize="$lg" fontWeight="$semibold" color="$coolGray900">
-              {word.dutch}
-            </Text>
-            {word.is_custom && (
-              <Box
-                backgroundColor={CUSTOM_BADGE_COLOR}
-                borderRadius="$full"
-                paddingHorizontal="$2"
-                paddingVertical="$0.5"
-              >
-                <HStack alignItems="center" space="xs">
-                  <Star size={10} color="white" fill="white" />
-                  <Text fontSize="$2xs" color="$white" fontWeight="$medium">
-                    Custom
-                  </Text>
-                </HStack>
-              </Box>
-            )}
+    <Pressable onPress={onPress}>
+      {({ pressed }) => (
+        <Box
+          backgroundColor={pressed ? '$coolGray50' : '$white'}
+          borderRadius="$lg"
+          padding="$4"
+          marginHorizontal="$4"
+          marginBottom="$2"
+          shadowColor="$black"
+          shadowOffset={{ width: 0, height: 1 }}
+          shadowOpacity={0.05}
+          shadowRadius={2}
+          sx={{ elevation: 1 }}
+        >
+          <HStack justifyContent="space-between" alignItems="center">
+            <VStack flex={1}>
+              <HStack alignItems="center" space="sm">
+                <Text fontSize="$lg" fontWeight="$semibold" color="$coolGray900">
+                  {word.dutch}
+                </Text>
+                {word.is_custom && (
+                  <Box
+                    backgroundColor={CUSTOM_BADGE_COLOR}
+                    borderRadius="$full"
+                    paddingHorizontal="$2"
+                    paddingVertical="$0.5"
+                  >
+                    <HStack alignItems="center" space="xs">
+                      <Star size={10} color="white" fill="white" />
+                      <Text fontSize="$2xs" color="$white" fontWeight="$medium">
+                        Custom
+                      </Text>
+                    </HStack>
+                  </Box>
+                )}
+              </HStack>
+              <Text fontSize="$md" color="$coolGray600" marginTop="$1">
+                {word.english}
+              </Text>
+            </VStack>
+            <HStack alignItems="center" space="sm">
+              <Text fontSize="$xs" color="$coolGray400">
+                {word.category}
+              </Text>
+              <ChevronRight size={18} color="#9ca3af" />
+            </HStack>
           </HStack>
-          <Text fontSize="$md" color="$coolGray600" marginTop="$1">
-            {word.english}
-          </Text>
-        </VStack>
-        <Text fontSize="$xs" color="$coolGray400">
-          {word.category}
-        </Text>
-      </HStack>
-    </Box>
+        </Box>
+      )}
+    </Pressable>
   );
 }
 
@@ -283,7 +291,12 @@ export function WordListScreen() {
         <FlatList
           data={filteredWords}
           keyExtractor={(item) => item.id.toString()}
-          renderItem={({ item }) => <WordItem word={item} />}
+          renderItem={({ item }) => (
+            <WordItem
+              word={item}
+              onPress={() => navigation.navigate('WordDetail', { wordId: item.id })}
+            />
+          )}
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
         />

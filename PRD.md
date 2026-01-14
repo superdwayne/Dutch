@@ -212,13 +212,13 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 **Description:** As a user, I want to view and edit word details so I can correct mistakes or add notes.
 
 **Acceptance Criteria:**
-- [ ] Tap word in list to open detail screen
-- [ ] Display Dutch, English, category, custom flag
-- [ ] Show learning stats for this word (times reviewed, accuracy)
-- [ ] Edit button for custom words only
-- [ ] Delete button for custom words only
-- [ ] Typecheck passes
-- [ ] Verify changes work on device/simulator
+- [x] Tap word in list to open detail screen
+- [x] Display Dutch, English, category, custom flag
+- [x] Show learning stats for this word (times reviewed, accuracy)
+- [x] Edit button for custom words only
+- [x] Delete button for custom words only
+- [x] Typecheck passes
+- [x] Verify changes work on device/simulator
 
 ### US-019: Add daily reminder notifications
 **Description:** As a user, I want reminders so I don't forget to practice daily.
