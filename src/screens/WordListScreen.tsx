@@ -1,10 +1,12 @@
 import { useCallback, useState, useMemo } from 'react';
 import { FlatList, Pressable, TextInput, StyleSheet } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Box, Text, VStack, HStack, Heading } from '@gluestack-ui/themed';
-import { Search, ChevronDown, Star, X } from 'lucide-react-native';
+import { Search, ChevronDown, Star, X, Plus } from 'lucide-react-native';
 import { getWords, getCategories } from '../services/database';
 import type { Word } from '../types/database';
+import type { RootStackParamList } from '../navigation/RootNavigator';
 
 const PRIMARY_COLOR = '#4f46e5';
 const CUSTOM_BADGE_COLOR = '#f59e0b';
@@ -146,7 +148,10 @@ function CategoryDropdown({
   );
 }
 
+type WordListNavigationProp = NativeStackNavigationProp<RootStackParamList, 'WordList'>;
+
 export function WordListScreen() {
+  const navigation = useNavigation<WordListNavigationProp>();
   const [words, setWords] = useState<Word[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -272,6 +277,30 @@ export function WordListScreen() {
           showsVerticalScrollIndicator={false}
         />
       )}
+
+      {/* Floating Add Button */}
+      <Pressable
+        onPress={() => navigation.navigate('AddWord')}
+        style={styles.fab}
+      >
+        {({ pressed }) => (
+          <Box
+            backgroundColor={pressed ? '$indigo500' : PRIMARY_COLOR}
+            width={56}
+            height={56}
+            borderRadius="$full"
+            alignItems="center"
+            justifyContent="center"
+            shadowColor="$black"
+            shadowOffset={{ width: 0, height: 4 }}
+            shadowOpacity={0.3}
+            shadowRadius={4}
+            sx={{ elevation: 6 }}
+          >
+            <Plus size={28} color="white" />
+          </Box>
+        )}
+      </Pressable>
     </Box>
   );
 }
@@ -285,6 +314,11 @@ const styles = StyleSheet.create({
     color: '#111827',
   },
   listContent: {
-    paddingBottom: 20,
+    paddingBottom: 80,
+  },
+  fab: {
+    position: 'absolute',
+    right: 20,
+    bottom: 20,
   },
 });

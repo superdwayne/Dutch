@@ -87,13 +87,13 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 **Description:** As a user, I want to add my own Dutch words so I can learn vocabulary relevant to me.
 
 **Acceptance Criteria:**
-- [ ] Form with Dutch word input field
-- [ ] English translation input field
-- [ ] Category selector (existing categories + "Custom")
-- [ ] Save button adds word to database with is_custom=true
-- [ ] Validation: both fields required, no duplicates
-- [ ] Typecheck passes
-- [ ] Verify changes work on device/simulator
+- [x] Form with Dutch word input field
+- [x] English translation input field
+- [x] Category selector (existing categories + "Custom")
+- [x] Save button adds word to database with is_custom=true
+- [x] Validation: both fields required, no duplicates
+- [x] Typecheck passes
+- [x] Verify changes work on device/simulator
 
 ### US-008: Build flashcard component
 **Description:** As a user, I want flashcards so I can practice word recognition by revealing translations.
