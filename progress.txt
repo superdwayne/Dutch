@@ -49,3 +49,13 @@
   - Content paths in tailwind.config.js should include App.tsx and src/**/*.tsx
   - Import global.css at the top of App.tsx (before other imports)
 ---
+
+## Iteration 4 - Install Lucide React Native for icons
+- Installed lucide-react-native package
+- Updated App.tsx to import and use BookOpen icon as example
+- Files changed: package.json, App.tsx
+- Learnings for future iterations:
+  - lucide-react-native installs easily with --legacy-peer-deps
+  - Icons accept size and color props: <BookOpen size={48} color="#4f46e5" />
+  - react-native-svg is already installed (required by gluestack-ui), so Lucide works immediately
+---

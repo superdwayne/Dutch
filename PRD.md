@@ -25,7 +25,7 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 - [x] Initialize Expo React Native project with TypeScript
 - [x] Install and configure gluestack-ui component library
 - [x] Install and configure NativeWind (Tailwind CSS)
-- [ ] Install Lucide React Native for icons
+- [x] Install Lucide React Native for icons
 - [ ] Install React Native Reanimated for animations
 - [ ] Configure React Navigation with bottom tabs
 - [ ] Set up folder structure (screens, components, services, hooks, types, constants)
