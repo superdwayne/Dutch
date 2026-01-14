@@ -30,7 +30,7 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 - [x] Configure React Navigation with bottom tabs
 - [x] Set up folder structure (screens, components, services, hooks, types, constants)
 - [x] Configure dark mode theming support
-- [ ] Typecheck passes
+- [x] Typecheck passes
 
 ### US-002: Create database schema for words
 **Description:** As a developer, I need to store vocabulary words so they persist on the device.
