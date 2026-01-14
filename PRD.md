@@ -133,12 +133,12 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 **Description:** As a user, I want quizzes so I can test my knowledge with multiple choice questions.
 
 **Acceptance Criteria:**
-- [ ] Display Dutch word as question
-- [ ] Show 4 answer options (1 correct + 3 random distractors)
-- [ ] Highlight correct/incorrect on selection
-- [ ] Distractors pulled from same category when possible
-- [ ] Typecheck passes
-- [ ] Verify changes work on device/simulator
+- [x] Display Dutch word as question
+- [x] Show 4 answer options (1 correct + 3 random distractors)
+- [x] Highlight correct/incorrect on selection
+- [x] Distractors pulled from same category when possible
+- [x] Typecheck passes
+- [x] Verify changes work on device/simulator
 
 ### US-012: Build type-the-answer quiz component
 **Description:** As a user, I want to type translations so I can practice active recall.

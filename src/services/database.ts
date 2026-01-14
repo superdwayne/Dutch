@@ -540,3 +540,58 @@ export async function recordReviewWithSM2(
 
   return reviewId;
 }
+
+/**
+ * Get distractor words for multiple choice quiz
+ * Prioritizes words from the same category, then fills with random words
+ * @param excludeWordId The word ID to exclude (the correct answer)
+ * @param category The category to prefer for distractors
+ * @param count Number of distractors to return (default 3)
+ */
+export async function getDistractorWords(
+  excludeWordId: number,
+  category: string,
+  count: number = 3
+): Promise<Word[]> {
+  const database = await getDatabase();
+
+  // First, try to get distractors from the same category
+  const sameCategoryWords = await database.getAllAsync<Word>(
+    `SELECT id, dutch, english, category, is_custom, created_at
+     FROM words
+     WHERE id != ? AND category = ?
+     ORDER BY RANDOM()
+     LIMIT ?`,
+    [excludeWordId, category, count]
+  );
+
+  const distractors = sameCategoryWords.map(row => ({
+    ...row,
+    is_custom: Boolean(row.is_custom),
+  }));
+
+  // If we don't have enough from the same category, fill with random words
+  if (distractors.length < count) {
+    const remaining = count - distractors.length;
+    const excludeIds = [excludeWordId, ...distractors.map(w => w.id)];
+    const placeholders = excludeIds.map(() => '?').join(',');
+
+    const randomWords = await database.getAllAsync<Word>(
+      `SELECT id, dutch, english, category, is_custom, created_at
+       FROM words
+       WHERE id NOT IN (${placeholders})
+       ORDER BY RANDOM()
+       LIMIT ?`,
+      [...excludeIds, remaining]
+    );
+
+    const randomWithBool = randomWords.map(row => ({
+      ...row,
+      is_custom: Boolean(row.is_custom),
+    }));
+
+    distractors.push(...randomWithBool);
+  }
+
+  return distractors;
+}
