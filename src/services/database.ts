@@ -270,3 +270,85 @@ export async function initializeDatabaseAndSeed(): Promise<{ seeded: boolean }> 
   const seeded = await seedVocabularyIfNeeded();
   return { seeded };
 }
+
+/**
+ * Get count of words due for review today
+ */
+export async function getWordsDueForReviewCount(): Promise<number> {
+  const database = await getDatabase();
+  const today = new Date().toISOString().split('T')[0];
+
+  // Words that have never been reviewed (no progress entry) are always due
+  const neverReviewedRow = await database.getFirstAsync<{ count: number }>(
+    `SELECT COUNT(*) as count FROM words w
+     WHERE NOT EXISTS (SELECT 1 FROM progress p WHERE p.word_id = w.id)`
+  );
+  const neverReviewed = neverReviewedRow?.count ?? 0;
+
+  // Words that are due based on next_review_date
+  const dueRow = await database.getFirstAsync<{ count: number }>(
+    `SELECT COUNT(*) as count FROM progress
+     WHERE next_review_date <= ?`,
+    [today]
+  );
+  const dueForReview = dueRow?.count ?? 0;
+
+  return neverReviewed + dueForReview;
+}
+
+/**
+ * Calculate the current daily streak (consecutive days with reviews)
+ */
+export async function getDailyStreak(): Promise<number> {
+  const database = await getDatabase();
+
+  // Get distinct review dates in descending order
+  const rows = await database.getAllAsync<{ review_date: string }>(
+    `SELECT DISTINCT date(reviewed_at) as review_date
+     FROM review_history
+     ORDER BY review_date DESC`
+  );
+
+  if (rows.length === 0) {
+    return 0;
+  }
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  let streak = 0;
+  let currentDate = new Date(today);
+
+  for (const row of rows) {
+    const reviewDate = new Date(row.review_date);
+    reviewDate.setHours(0, 0, 0, 0);
+
+    // Check if the review date matches the current expected date
+    if (reviewDate.getTime() === currentDate.getTime()) {
+      streak++;
+      // Move to previous day
+      currentDate.setDate(currentDate.getDate() - 1);
+    } else if (reviewDate.getTime() < currentDate.getTime()) {
+      // If there's a gap, streak is broken
+      // But if we haven't counted today yet and it's yesterday, continue from there
+      if (streak === 0) {
+        // Check if the most recent review was yesterday
+        const yesterday = new Date(today);
+        yesterday.setDate(yesterday.getDate() - 1);
+        if (reviewDate.getTime() === yesterday.getTime()) {
+          streak++;
+          currentDate = new Date(reviewDate);
+          currentDate.setDate(currentDate.getDate() - 1);
+        } else {
+          // Last review was more than a day ago, streak is 0
+          break;
+        }
+      } else {
+        // Gap in the streak, stop counting
+        break;
+      }
+    }
+  }
+
+  return streak;
+}

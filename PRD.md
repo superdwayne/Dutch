@@ -65,11 +65,11 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 **Description:** As a user, I want a home screen so I can access different learning modes and features.
 
 **Acceptance Criteria:**
-- [ ] Home screen displays app title and welcome message
-- [ ] Navigation buttons: Learn, Quiz, Word List, Audio, Statistics
-- [ ] Shows daily streak counter
-- [ ] Shows words due for review count
-- [ ] Typecheck passes
+- [x] Home screen displays app title and welcome message
+- [x] Navigation buttons: Learn, Quiz, Word List, Audio, Statistics
+- [x] Shows daily streak counter
+- [x] Shows words due for review count
+- [x] Typecheck passes
 - [ ] Verify changes work on device/simulator
 
 ### US-006: Build word list screen with category filter

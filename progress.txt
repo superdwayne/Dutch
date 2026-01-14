@@ -185,3 +185,20 @@
   - App shows loading state until database is ready
   - All seed words have is_custom: false to distinguish from user-added words
 ---
+
+## Iteration 14 - Create home screen with navigation (US-005)
+- Implemented full HomeScreen with app title and welcome message
+- Added navigation buttons for Learn, Quiz, Word List, Audio, and Statistics
+- Added StatCard components showing daily streak and words due for review
+- Added getWordsDueForReviewCount() function to database service (counts never-reviewed + past-due words)
+- Added getDailyStreak() function to database service (calculates consecutive review days)
+- Used useFocusEffect to refresh stats when navigating back to Home
+- Files changed: src/screens/HomeScreen.tsx, src/services/database.ts, PRD.md
+- Learnings for future iterations:
+  - useFocusEffect from @react-navigation/native refreshes data when screen regains focus
+  - Use BottomTabNavigationProp<BottomTabParamList> for typed navigation in tab screens
+  - Gluestack Box with shadowColor, shadowOffset, shadowOpacity, shadowRadius creates iOS shadows
+  - Use sx={{ elevation: 2 }} for Android shadow support
+  - Date comparison for streak: use setHours(0,0,0,0) to normalize dates
+  - Words due = never reviewed (no progress entry) + past due (next_review_date <= today)
+---
