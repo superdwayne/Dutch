@@ -1,2 +1,3 @@
 // Re-export all hooks
-// Add hook exports here as they are created
+export { useTheme, useThemeState, ThemeContext } from './useTheme';
+export type { ColorMode } from './useTheme';

@@ -86,3 +86,32 @@
   - Tab icons use Lucide icons with color prop from tabBarIcon
   - Use --legacy-peer-deps for React 19 compatibility
 ---
+
+## Iteration 7 - Set up folder structure (screens, components, services, hooks, types, constants)
+- Created src/components/, src/services/, src/hooks/, src/types/, src/constants/ directories
+- Added index.ts barrel export files to each new directory
+- src/screens/ and src/navigation/ already existed from iteration 6
+- Files added: src/components/index.ts, src/services/index.ts, src/hooks/index.ts, src/types/index.ts, src/constants/index.ts
+- Files changed: PRD.md
+- Learnings for future iterations:
+  - Use mkdir -p to create multiple directories at once
+  - Add index.ts barrel files for clean module exports
+  - Folder structure: screens, components, services, hooks, types, constants, navigation
+---
+
+## Iteration 8 - Configure dark mode theming support
+- Created ThemeProvider component that wraps GluestackUIProvider with colorMode support
+- Created useTheme hook with ThemeContext for accessing theme state throughout the app
+- Theme preference persists via AsyncStorage with key '@dutch_app_theme'
+- Supports 'light', 'dark', and 'system' color modes
+- Updated tailwind.config.js with darkMode: "class" for NativeWind dark mode support
+- Updated App.tsx to use ThemeProvider instead of direct GluestackUIProvider
+- Files added: src/hooks/useTheme.ts, src/components/ThemeProvider.tsx
+- Files changed: App.tsx, tailwind.config.js, src/hooks/index.ts, src/components/index.ts, package.json
+- Learnings for future iterations:
+  - GluestackUIProvider accepts colorMode prop ('light' | 'dark') for theming
+  - Use @react-native-async-storage/async-storage for persisting preferences
+  - NativeWind requires darkMode: "class" in tailwind.config.js
+  - Wrap content in View with className={isDark ? 'dark flex-1' : 'flex-1'} for NativeWind dark mode
+  - useTheme() hook provides: colorMode, effectiveColorMode, setColorMode, isDark
+---

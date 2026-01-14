@@ -29,7 +29,7 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 - [x] Install React Native Reanimated for animations
 - [x] Configure React Navigation with bottom tabs
 - [x] Set up folder structure (screens, components, services, hooks, types, constants)
-- [ ] Configure dark mode theming support
+- [x] Configure dark mode theming support
 - [ ] Typecheck passes
 
 ### US-002: Create database schema for words

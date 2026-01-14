@@ -1,17 +1,16 @@
 import "./global.css";
 import { StatusBar } from 'expo-status-bar';
-import { GluestackUIProvider } from '@gluestack-ui/themed';
-import { config } from '@gluestack-ui/config';
 import { NavigationContainer } from '@react-navigation/native';
 import { BottomTabNavigator } from './src/navigation';
+import { ThemeProvider } from './src/components';
 
 export default function App() {
   return (
-    <GluestackUIProvider config={config}>
+    <ThemeProvider>
       <NavigationContainer>
         <BottomTabNavigator />
         <StatusBar style="auto" />
       </NavigationContainer>
-    </GluestackUIProvider>
+    </ThemeProvider>
   );
 }
