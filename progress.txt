@@ -14,6 +14,10 @@
   - Cannot create expo project in non-empty directory, need to use temp dir
   - TypeScript is configured via tsconfig.json (extends expo/tsconfig.base)
   - Main entry point is index.ts which registers App.tsx
+- NativeWind v4 requires: nativewind, tailwindcss packages
+- NativeWind v4 config files: tailwind.config.js, babel.config.js, metro.config.js, global.css, nativewind-env.d.ts
+- Import global.css at top of App.tsx for NativeWind styles
+
 ---
 
 ## Iteration 2 - Install and configure gluestack-ui component library
@@ -26,4 +30,22 @@
   - react-native-svg is a required peer dependency
   - GluestackUIProvider must wrap entire app with config prop
   - Use Box instead of View, and import Text from gluestack-ui for styled components
+---
+
+## Iteration 3 - Install and configure NativeWind (Tailwind CSS)
+- Installed nativewind (v4.2.1) and tailwindcss packages
+- Created tailwind.config.js with NativeWind preset and content paths
+- Created babel.config.js with babel-preset-expo (jsxImportSource: nativewind) and nativewind/babel preset
+- Created metro.config.js with withNativeWind wrapper
+- Created global.css with Tailwind directives
+- Created nativewind-env.d.ts for TypeScript support
+- Updated App.tsx to import global.css
+- Files added: tailwind.config.js, babel.config.js, metro.config.js, global.css, nativewind-env.d.ts
+- Files changed: package.json, App.tsx
+- Learnings for future iterations:
+  - NativeWind v4 uses a different setup than v2 - requires metro.config.js with withNativeWind
+  - tailwindcss binary is not installed as a CLI, config must be created manually
+  - Use --legacy-peer-deps flag for installation due to React 19 compatibility
+  - Content paths in tailwind.config.js should include App.tsx and src/**/*.tsx
+  - Import global.css at the top of App.tsx (before other imports)
 ---

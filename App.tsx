@@ -1,3 +1,4 @@
+import "./global.css";
 import { StatusBar } from 'expo-status-bar';
 import { GluestackUIProvider, Text, Box } from '@gluestack-ui/themed';
 import { config } from '@gluestack-ui/config';
