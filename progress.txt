@@ -4,6 +4,9 @@
 (Patterns discovered during implementation)
 - Use `npx create-expo-app@latest . --template blank-typescript` to initialize Expo project
 - TypeScript typecheck: `npx tsc --noEmit`
+- NativeWind v4.x only supports Tailwind CSS v3 (not v4)
+- @gluestack-ui/themed needs react-dom shim via metro.config.js resolver
+- Always install Expo-compatible package versions when warned
 
 ---
 
@@ -201,4 +204,25 @@
   - Use sx={{ elevation: 2 }} for Android shadow support
   - Date comparison for streak: use setHours(0,0,0,0) to normalize dates
   - Words due = never reviewed (no progress entry) + past due (next_review_date <= today)
+---
+
+## Iteration 15 - Verify US-005 works on device/simulator
+- Fixed multiple compatibility issues to get the app running on iOS simulator
+- Downgraded tailwindcss from v4.x to v3 (NativeWind only supports Tailwind CSS v3)
+- Installed react-native-worklets (required by react-native-reanimated)
+- Installed babel-preset-expo (required for Metro bundler)
+- Downgraded react-native-reanimated, react-native-screens, react-native-svg to Expo-compatible versions
+- Created shims/react-dom.js to handle @react-aria/utils importing from react-dom
+- Updated metro.config.js to redirect react-dom imports to the shim
+- App now bundles and runs successfully on iOS simulator
+- Files added: shims/react-dom.js
+- Files changed: metro.config.js, package.json, PRD.md
+- Learnings for future iterations:
+  - NativeWind v4.x only supports Tailwind CSS v3 (not v4)
+  - react-native-reanimated requires react-native-worklets package
+  - @gluestack-ui/themed has dependency on @react-aria/utils which imports from react-dom
+  - Use metro.config.js resolver to shim react-dom for React Native compatibility
+  - flushSync from react-dom can be shimmed as a direct callback invocation in RN
+  - Always check package version warnings from Expo ("expected version: X") and install compatible versions
+  - Use npx expo start --clear to rebuild the bundler cache after dependency changes
 ---

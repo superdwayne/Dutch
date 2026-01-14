@@ -70,7 +70,7 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 - [x] Shows daily streak counter
 - [x] Shows words due for review count
 - [x] Typecheck passes
-- [ ] Verify changes work on device/simulator
+- [x] Verify changes work on device/simulator
 
 ### US-006: Build word list screen with category filter
 **Description:** As a user, I want to browse all vocabulary words filtered by category.
