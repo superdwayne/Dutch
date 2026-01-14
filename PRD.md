@@ -179,12 +179,12 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 **Description:** As a user, I want detailed statistics so I can track my learning progress over time.
 
 **Acceptance Criteria:**
-- [ ] Total words learned count (reviewed at least once with success)
-- [ ] Overall accuracy percentage
-- [ ] Current streak (consecutive days with reviews)
-- [ ] Words due for review today
-- [ ] Typecheck passes
-- [ ] Verify changes work on device/simulator
+- [x] Total words learned count (reviewed at least once with success)
+- [x] Overall accuracy percentage
+- [x] Current streak (consecutive days with reviews)
+- [x] Words due for review today
+- [x] Typecheck passes
+- [x] Verify changes work on device/simulator
 
 ### US-016: Add accuracy breakdown by category
 **Description:** As a user, I want to see accuracy per category so I know my weak areas.

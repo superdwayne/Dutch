@@ -393,3 +393,23 @@
   - navigation.navigate('Home') switches to Home tab from Quiz tab
   - Import useNavigation from @react-navigation/native for tab screens
 ---
+
+## Iteration 25 - Create statistics dashboard screen (US-015)
+- Implemented full StatsScreen with four key statistics:
+  - Words Learned: count of words reviewed at least once correctly (getWordsLearnedCount)
+  - Overall Accuracy: percentage calculated from all review_history entries (getOverallAccuracy)
+  - Current Streak: consecutive days with reviews (getDailyStreak - already existed)
+  - Words Due: count of words due for review today (getWordsDueForReviewCount - already existed)
+- Added StatCard and StatCardCompact components for displaying stats with icons
+- Added accuracy progress bar with color coding (green/orange/red based on percentage)
+- Added empty state message encouraging users to start learning
+- Added loading state while fetching statistics
+- Files added: None (new components defined in StatsScreen)
+- Files changed: src/screens/StatsScreen.tsx, src/services/database.ts, PRD.md
+- Learnings for future iterations:
+  - getWordsLearnedCount() uses COUNT(DISTINCT word_id) WHERE correct=1 to count unique words learned
+  - getOverallAccuracy() uses SUM(correct)/COUNT(*) * 100 for accuracy percentage
+  - useFocusEffect refreshes stats when navigating to the screen
+  - Color-coded progress bar: green (>=80%), orange (>=60%), red (<60%)
+  - Empty state helps guide users who haven't started learning yet
+---

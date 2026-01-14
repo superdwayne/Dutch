@@ -595,3 +595,32 @@ export async function getDistractorWords(
 
   return distractors;
 }
+
+/**
+ * Get count of words learned (reviewed at least once with at least one correct answer)
+ */
+export async function getWordsLearnedCount(): Promise<number> {
+  const database = await getDatabase();
+  const row = await database.getFirstAsync<{ count: number }>(
+    `SELECT COUNT(DISTINCT word_id) as count
+     FROM review_history
+     WHERE correct = 1`
+  );
+  return row?.count ?? 0;
+}
+
+/**
+ * Get overall accuracy percentage across all reviews
+ */
+export async function getOverallAccuracy(): Promise<number> {
+  const database = await getDatabase();
+  const row = await database.getFirstAsync<{ total: number; correct: number }>(
+    `SELECT COUNT(*) as total, SUM(correct) as correct FROM review_history`
+  );
+
+  if (!row || row.total === 0) {
+    return 0;
+  }
+
+  return Math.round((row.correct / row.total) * 100);
+}
