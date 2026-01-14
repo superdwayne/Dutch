@@ -201,12 +201,12 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 **Description:** As a user, I want to see time spent learning so I can track my study habits.
 
 **Acceptance Criteria:**
-- [ ] Total time spent in app (calculated from review_history)
-- [ ] Average session duration
-- [ ] Words reviewed today/this week/this month
-- [ ] Simple line chart showing reviews per day (last 7 days)
-- [ ] Typecheck passes
-- [ ] Verify changes work on device/simulator
+- [x] Total time spent in app (calculated from review_history)
+- [x] Average session duration
+- [x] Words reviewed today/this week/this month
+- [x] Simple line chart showing reviews per day (last 7 days)
+- [x] Typecheck passes
+- [x] Verify changes work on device/simulator
 
 ### US-018: Implement word detail/edit screen
 **Description:** As a user, I want to view and edit word details so I can correct mistakes or add notes.

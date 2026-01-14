@@ -1,18 +1,25 @@
 import { useCallback, useState } from 'react';
-import { ScrollView, Pressable } from 'react-native';
+import { ScrollView, Pressable, Dimensions, View, StyleSheet } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Box, Text, VStack, HStack, Heading } from '@gluestack-ui/themed';
-import { BarChart3, BookCheck, Target, Flame, Clock, ChevronRight } from 'lucide-react-native';
+import { BarChart3, BookCheck, Target, Flame, Clock, ChevronRight, Timer, TrendingUp } from 'lucide-react-native';
+import Svg, { Path, Circle, Line, Text as SvgText } from 'react-native-svg';
 import {
   getWordsLearnedCount,
   getOverallAccuracy,
   getDailyStreak,
   getWordsDueForReviewCount,
   getAccuracyByCategory,
+  getTimeStats,
+  getReviewsPerDay,
   type CategoryAccuracy,
+  type TimeStats,
+  type DailyReviewCount,
 } from '../services/database';
 import type { RootStackParamList } from '../navigation/RootNavigator';
+
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 const PRIMARY_COLOR = '#4f46e5';
 const SUCCESS_COLOR = '#22c55e';
@@ -102,6 +109,138 @@ function StatCardCompact({ icon, value, label }: StatCardProps) {
   );
 }
 
+/**
+ * Format milliseconds to a human-readable duration
+ */
+function formatDuration(ms: number): string {
+  if (ms === 0) return '0m';
+
+  const seconds = Math.floor(ms / 1000);
+  const minutes = Math.floor(seconds / 60);
+  const hours = Math.floor(minutes / 60);
+
+  if (hours > 0) {
+    const remainingMinutes = minutes % 60;
+    return remainingMinutes > 0 ? `${hours}h ${remainingMinutes}m` : `${hours}h`;
+  }
+
+  if (minutes > 0) {
+    return `${minutes}m`;
+  }
+
+  return `${seconds}s`;
+}
+
+/**
+ * Format date string to short day name (Mon, Tue, etc.)
+ */
+function formatDayShort(dateStr: string): string {
+  const date = new Date(dateStr);
+  return date.toLocaleDateString('en-US', { weekday: 'short' });
+}
+
+/**
+ * Simple SVG Line Chart component
+ */
+interface SimpleLineChartProps {
+  data: DailyReviewCount[];
+  width: number;
+  height: number;
+}
+
+function SimpleLineChart({ data, width, height }: SimpleLineChartProps) {
+  const padding = { top: 20, right: 20, bottom: 30, left: 35 };
+  const chartWidth = width - padding.left - padding.right;
+  const chartHeight = height - padding.top - padding.bottom;
+
+  // Calculate max value for scaling
+  const maxValue = Math.max(...data.map(d => d.count), 1);
+  const yAxisMax = Math.ceil(maxValue / 5) * 5 || 5; // Round up to nearest 5
+
+  // Calculate points
+  const points = data.map((d, i) => {
+    const x = padding.left + (i * chartWidth) / (data.length - 1 || 1);
+    const y = padding.top + chartHeight - (d.count / yAxisMax) * chartHeight;
+    return { x, y, count: d.count, date: d.date };
+  });
+
+  // Create smooth curve path (using line segments for simplicity)
+  const linePath = points
+    .map((p, i) => (i === 0 ? `M ${p.x} ${p.y}` : `L ${p.x} ${p.y}`))
+    .join(' ');
+
+  // Create area fill path
+  const areaPath = `${linePath} L ${points[points.length - 1]?.x || 0} ${padding.top + chartHeight} L ${padding.left} ${padding.top + chartHeight} Z`;
+
+  // Y-axis labels
+  const yLabels = [0, yAxisMax / 2, yAxisMax];
+
+  return (
+    <View style={{ width, height }}>
+      <Svg width={width} height={height}>
+        {/* Grid lines */}
+        {yLabels.map((value, i) => {
+          const y = padding.top + chartHeight - (value / yAxisMax) * chartHeight;
+          return (
+            <Line
+              key={`grid-${i}`}
+              x1={padding.left}
+              y1={y}
+              x2={width - padding.right}
+              y2={y}
+              stroke="#f3f4f6"
+              strokeWidth={1}
+              strokeDasharray="3,3"
+            />
+          );
+        })}
+
+        {/* Area fill */}
+        <Path d={areaPath} fill="rgba(79, 70, 229, 0.1)" />
+
+        {/* Line */}
+        <Path d={linePath} fill="none" stroke={PRIMARY_COLOR} strokeWidth={2} />
+
+        {/* Data points */}
+        {points.map((p, i) => (
+          <Circle key={`point-${i}`} cx={p.x} cy={p.y} r={4} fill={PRIMARY_COLOR} />
+        ))}
+
+        {/* X-axis labels */}
+        {points.map((p, i) => (
+          <SvgText
+            key={`xlabel-${i}`}
+            x={p.x}
+            y={height - 8}
+            fontSize={9}
+            fill="#6b7280"
+            textAnchor="middle"
+          >
+            {formatDayShort(p.date)}
+          </SvgText>
+        ))}
+
+        {/* Y-axis labels */}
+        {yLabels.map((value, i) => {
+          const y = padding.top + chartHeight - (value / yAxisMax) * chartHeight;
+          return (
+            <SvgText
+              key={`ylabel-${i}`}
+              x={padding.left - 8}
+              y={y + 4}
+              fontSize={9}
+              fill="#6b7280"
+              textAnchor="end"
+            >
+              {Math.round(value)}
+            </SvgText>
+          );
+        })}
+      </Svg>
+    </View>
+  );
+}
+
 export function StatsScreen() {
   const navigation = useNavigation<StatsNavigationProp>();
   const [wordsLearned, setWordsLearned] = useState(0);
@@ -109,6 +248,8 @@ export function StatsScreen() {
   const [streak, setStreak] = useState(0);
   const [wordsDue, setWordsDue] = useState(0);
   const [categoryAccuracies, setCategoryAccuracies] = useState<CategoryAccuracy[]>([]);
+  const [timeStats, setTimeStats] = useState<TimeStats | null>(null);
+  const [dailyReviews, setDailyReviews] = useState<DailyReviewCount[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useFocusEffect(
@@ -116,18 +257,22 @@ export function StatsScreen() {
       async function loadStats() {
         try {
           setIsLoading(true);
-          const [learned, acc, streakCount, dueCount, catAccuracies] = await Promise.all([
+          const [learned, acc, streakCount, dueCount, catAccuracies, timeData, reviewsData] = await Promise.all([
             getWordsLearnedCount(),
             getOverallAccuracy(),
             getDailyStreak(),
             getWordsDueForReviewCount(),
             getAccuracyByCategory(),
+            getTimeStats(),
+            getReviewsPerDay(7),
           ]);
           setWordsLearned(learned);
           setAccuracy(acc);
           setStreak(streakCount);
           setWordsDue(dueCount);
           setCategoryAccuracies(catAccuracies);
+          setTimeStats(timeData);
+          setDailyReviews(reviewsData);
         } catch (error) {
           console.error('Failed to load statistics:', error);
         } finally {
@@ -244,6 +389,142 @@ export function StatsScreen() {
               <Text fontSize="$xs" color="$coolGray400">100%</Text>
             </HStack>
           </Box>
+
+          {/* Time-Based Statistics */}
+          {timeStats && (
+            <Box
+              backgroundColor="$white"
+              borderRadius="$xl"
+              padding="$4"
+              shadowColor="$black"
+              shadowOffset={{ width: 0, height: 2 }}
+              shadowOpacity={0.1}
+              shadowRadius={4}
+              sx={{
+                elevation: 2,
+              }}
+            >
+              <HStack alignItems="center" marginBottom="$3">
+                <Timer size={18} color={PRIMARY_COLOR} />
+                <Text fontSize="$md" fontWeight="$semibold" color="$coolGray900" marginLeft="$2">
+                  Time Statistics
+                </Text>
+              </HStack>
+
+              <VStack space="md">
+                {/* Total Time & Average Session */}
+                <HStack space="md">
+                  <Box
+                    flex={1}
+                    backgroundColor="$coolGray50"
+                    borderRadius="$lg"
+                    padding="$3"
+                    alignItems="center"
+                  >
+                    <Clock size={20} color={PRIMARY_COLOR} />
+                    <Text fontSize="$lg" fontWeight="$bold" color="$coolGray900" marginTop="$1">
+                      {formatDuration(timeStats.totalTimeMs)}
+                    </Text>
+                    <Text fontSize="$2xs" color="$coolGray500" textAlign="center">
+                      Total Time
+                    </Text>
+                  </Box>
+                  <Box
+                    flex={1}
+                    backgroundColor="$coolGray50"
+                    borderRadius="$lg"
+                    padding="$3"
+                    alignItems="center"
+                  >
+                    <Timer size={20} color={SUCCESS_COLOR} />
+                    <Text fontSize="$lg" fontWeight="$bold" color="$coolGray900" marginTop="$1">
+                      {formatDuration(timeStats.averageSessionDurationMs)}
+                    </Text>
+                    <Text fontSize="$2xs" color="$coolGray500" textAlign="center">
+                      Avg Session
+                    </Text>
+                  </Box>
+                </HStack>
+
+                {/* Words Reviewed Counts */}
+                <HStack space="sm">
+                  <Box
+                    flex={1}
+                    backgroundColor="$indigo50"
+                    borderRadius="$lg"
+                    padding="$3"
+                    alignItems="center"
+                  >
+                    <Text fontSize="$xl" fontWeight="$bold" color="$indigo600">
+                      {timeStats.wordsReviewedToday}
+                    </Text>
+                    <Text fontSize="$2xs" color="$indigo500">
+                      Today
+                    </Text>
+                  </Box>
+                  <Box
+                    flex={1}
+                    backgroundColor="$green50"
+                    borderRadius="$lg"
+                    padding="$3"
+                    alignItems="center"
+                  >
+                    <Text fontSize="$xl" fontWeight="$bold" color="$green600">
+                      {timeStats.wordsReviewedThisWeek}
+                    </Text>
+                    <Text fontSize="$2xs" color="$green500">
+                      This Week
+                    </Text>
+                  </Box>
+                  <Box
+                    flex={1}
+                    backgroundColor="$orange50"
+                    borderRadius="$lg"
+                    padding="$3"
+                    alignItems="center"
+                  >
+                    <Text fontSize="$xl" fontWeight="$bold" color="$orange600">
+                      {timeStats.wordsReviewedThisMonth}
+                    </Text>
+                    <Text fontSize="$2xs" color="$orange500">
+                      This Month
+                    </Text>
+                  </Box>
+                </HStack>
+              </VStack>
+            </Box>
+          )}
+
+          {/* Daily Reviews Chart */}
+          {dailyReviews.length > 0 && dailyReviews.some(d => d.count > 0) && (
+            <Box
+              backgroundColor="$white"
+              borderRadius="$xl"
+              padding="$4"
+              shadowColor="$black"
+              shadowOffset={{ width: 0, height: 2 }}
+              shadowOpacity={0.1}
+              shadowRadius={4}
+              sx={{
+                elevation: 2,
+              }}
+            >
+              <HStack alignItems="center" marginBottom="$3">
+                <TrendingUp size={18} color={PRIMARY_COLOR} />
+                <Text fontSize="$md" fontWeight="$semibold" color="$coolGray900" marginLeft="$2">
+                  Reviews Last 7 Days
+                </Text>
+              </HStack>
+              <SimpleLineChart
+                data={dailyReviews}
+                width={SCREEN_WIDTH - 64}
+                height={180}
+              />
+              <Text fontSize="$xs" color="$coolGray400" textAlign="center" marginTop="$2">
+                Daily word reviews
+              </Text>
+            </Box>
+          )}
 
           {/* Category Accuracy Breakdown */}
           {categoryAccuracies.length > 0 && (

@@ -661,3 +661,191 @@ export async function getAccuracyByCategory(): Promise<CategoryAccuracy[]> {
     correctReviews: row.correct ?? 0,
   }));
 }
+
+/**
+ * Time statistics data
+ */
+export interface TimeStats {
+  totalTimeMs: number;
+  averageSessionDurationMs: number;
+  wordsReviewedToday: number;
+  wordsReviewedThisWeek: number;
+  wordsReviewedThisMonth: number;
+}
+
+/**
+ * Daily review count for chart data
+ */
+export interface DailyReviewCount {
+  date: string;
+  count: number;
+}
+
+/**
+ * Get total time spent in the app (sum of response times from review_history)
+ */
+export async function getTotalTimeSpent(): Promise<number> {
+  const database = await getDatabase();
+  const row = await database.getFirstAsync<{ total: number }>(
+    `SELECT SUM(response_time_ms) as total FROM review_history`
+  );
+  return row?.total ?? 0;
+}
+
+/**
+ * Get average session duration (estimated by grouping reviews within 30-minute windows)
+ * A "session" is defined as reviews within 30 minutes of each other
+ */
+export async function getAverageSessionDuration(): Promise<number> {
+  const database = await getDatabase();
+
+  // Get all reviews ordered by time
+  const reviews = await database.getAllAsync<{ reviewed_at: string; response_time_ms: number }>(
+    `SELECT reviewed_at, response_time_ms FROM review_history ORDER BY reviewed_at`
+  );
+
+  if (reviews.length === 0) {
+    return 0;
+  }
+
+  // Group reviews into sessions (30-minute gap defines new session)
+  const SESSION_GAP_MS = 30 * 60 * 1000; // 30 minutes
+  const sessions: number[] = [];
+  let currentSessionDuration = 0;
+  let lastReviewTime: Date | null = null;
+
+  for (const review of reviews) {
+    const reviewTime = new Date(review.reviewed_at);
+
+    if (lastReviewTime === null) {
+      // First review, start new session
+      currentSessionDuration = review.response_time_ms;
+    } else {
+      const gap = reviewTime.getTime() - lastReviewTime.getTime();
+
+      if (gap > SESSION_GAP_MS) {
+        // Gap too large, save current session and start new one
+        sessions.push(currentSessionDuration);
+        currentSessionDuration = review.response_time_ms;
+      } else {
+        // Continue current session
+        currentSessionDuration += review.response_time_ms + gap;
+      }
+    }
+
+    lastReviewTime = reviewTime;
+  }
+
+  // Don't forget the last session
+  if (currentSessionDuration > 0) {
+    sessions.push(currentSessionDuration);
+  }
+
+  if (sessions.length === 0) {
+    return 0;
+  }
+
+  // Calculate average session duration
+  const totalDuration = sessions.reduce((acc, dur) => acc + dur, 0);
+  return Math.round(totalDuration / sessions.length);
+}
+
+/**
+ * Get words reviewed count for a specific time period
+ * @param period 'today' | 'week' | 'month'
+ */
+export async function getWordsReviewedCount(period: 'today' | 'week' | 'month'): Promise<number> {
+  const database = await getDatabase();
+  const now = new Date();
+  let startDate: string;
+
+  switch (period) {
+    case 'today':
+      startDate = now.toISOString().split('T')[0];
+      break;
+    case 'week':
+      const weekAgo = new Date(now);
+      weekAgo.setDate(weekAgo.getDate() - 7);
+      startDate = weekAgo.toISOString().split('T')[0];
+      break;
+    case 'month':
+      const monthAgo = new Date(now);
+      monthAgo.setMonth(monthAgo.getMonth() - 1);
+      startDate = monthAgo.toISOString().split('T')[0];
+      break;
+  }
+
+  const row = await database.getFirstAsync<{ count: number }>(
+    `SELECT COUNT(*) as count FROM review_history
+     WHERE date(reviewed_at) >= ?`,
+    [startDate]
+  );
+
+  return row?.count ?? 0;
+}
+
+/**
+ * Get all time-based statistics at once
+ */
+export async function getTimeStats(): Promise<TimeStats> {
+  const [
+    totalTimeMs,
+    averageSessionDurationMs,
+    wordsReviewedToday,
+    wordsReviewedThisWeek,
+    wordsReviewedThisMonth,
+  ] = await Promise.all([
+    getTotalTimeSpent(),
+    getAverageSessionDuration(),
+    getWordsReviewedCount('today'),
+    getWordsReviewedCount('week'),
+    getWordsReviewedCount('month'),
+  ]);
+
+  return {
+    totalTimeMs,
+    averageSessionDurationMs,
+    wordsReviewedToday,
+    wordsReviewedThisWeek,
+    wordsReviewedThisMonth,
+  };
+}
+
+/**
+ * Get review counts per day for the last 7 days (for line chart)
+ */
+export async function getReviewsPerDay(days: number = 7): Promise<DailyReviewCount[]> {
+  const database = await getDatabase();
+  const now = new Date();
+
+  // Generate array of dates for the last N days
+  const dates: string[] = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const date = new Date(now);
+    date.setDate(date.getDate() - i);
+    dates.push(date.toISOString().split('T')[0]);
+  }
+
+  // Get counts for these dates
+  const startDate = dates[0];
+  const rows = await database.getAllAsync<{ review_date: string; count: number }>(
+    `SELECT date(reviewed_at) as review_date, COUNT(*) as count
+     FROM review_history
+     WHERE date(reviewed_at) >= ?
+     GROUP BY date(reviewed_at)
+     ORDER BY review_date`,
+    [startDate]
+  );
+
+  // Create a map of date -> count
+  const countMap = new Map<string, number>();
+  for (const row of rows) {
+    countMap.set(row.review_date, row.count);
+  }
+
+  // Return array with all dates (0 for days with no reviews)
+  return dates.map(date => ({
+    date,
+    count: countMap.get(date) ?? 0,
+  }));
+}
