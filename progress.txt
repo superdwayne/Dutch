@@ -638,3 +638,66 @@
   - LINEAR16 encoding and 44100Hz sample rate match expo-av recording defaults
   - Error types should map to user-friendly messages for graceful error handling
 ---
+
+## Iteration 36 - Implement AI pronunciation scoring (US-026)
+- Created src/services/pronunciationScoring.ts with pronunciation scoring logic
+- Implemented calculateStringSimilarity() using Levenshtein distance algorithm
+- Scoring converts similarity (0-1) to score (0-100) with forgiving curve
+- Feedback levels: perfect (90+), good (70+), fair (50+), needs_practice (<50)
+- Color-coded display: green (perfect), lime (good), amber (fair), red (needs_practice)
+- Added insertPronunciationScore(), getPronunciationScoresByWord(), getLatestPronunciationScore() to database.ts
+- Updated PronunciationPracticeScreen to:
+  - Check API key configuration and show warning if not set
+  - Call scorePronunciation() after recording completes
+  - Display score with color-coded background, progress bar, and feedback message
+  - Save scores to pronunciation_scores table
+- Added loading state (ActivityIndicator) while analyzing pronunciation
+- Files added: src/services/pronunciationScoring.ts
+- Files changed: src/services/database.ts, src/services/index.ts, src/screens/PronunciationPracticeScreen.tsx, PRD.md
+- Learnings for future iterations:
+  - Levenshtein distance is effective for comparing pronunciation transcriptions
+  - normalizeForComparison() handles Dutch diacritics (é, è, ë, ï, ü, ö, ä) by converting to base chars
+  - Use ActivityIndicator from react-native for loading states
+  - Score scoring curve: 95+ → 100, slight boosts for 85-94 and 70-84 ranges
+  - feedbackToJson() serializes PronunciationFeedback for database storage
+  - getScoreColor() and getScoreBackgroundColor() provide consistent visual feedback
+---
+
+## Iteration 37 - Add pronunciation history to word detail (US-027)
+- Added pronunciation history section to WordDetailScreen
+- Created getPronunciationHistoryForWord() to fetch attempts with recording file paths
+- Created getAveragePronunciationScore() to calculate average score for a word
+- Created PronunciationHistoryEntry interface joining pronunciation_scores with recordings
+- Implemented audio playback with play/pause toggle for each recording
+- Color-coded score badges (green/lime/amber/red based on score thresholds)
+- Average score progress bar with attempt count display
+- Files changed: src/services/database.ts, src/screens/WordDetailScreen.tsx, PRD.md
+- Learnings for future iterations:
+  - Use Audio.Sound.createAsync() with onPlaybackStatusUpdate callback for playback state
+  - Track playingRecordingId to show which recording is currently playing
+  - Set allowsRecordingIOS: false and playsInSilentModeIOS: true for playback mode
+  - Join pronunciation_scores with recordings table to get file_path for playback
+  - soundRef.current pattern with unloadAsync() cleanup in useFocusEffect return
+  - formatDateWithTime() for showing recent timestamps with hour:minute
+---
+
+## Iteration 38 - Build audio file upload screen (US-028)
+- Created full AudioUploadScreen with file picker using expo-document-picker
+- Supports common audio formats: MP3, M4A, WAV, AAC
+- Shows file name, duration, and size after selection
+- Optional title and description input fields
+- Progress indicators during file processing ("Selecting file...", "Reading audio duration...", "Copying file...", "Saving to database...")
+- Extended Recording type with title, description, original_filename fields
+- Updated database schema with migration for new recording columns
+- Used new expo-file-system API (Paths, Directory, File classes instead of deprecated documentDirectory)
+- Files added: None (updated existing placeholder)
+- Files changed: src/screens/AudioUploadScreen.tsx, src/types/database.ts, src/services/database.ts, src/screens/PronunciationPracticeScreen.tsx, package.json, PRD.md
+- Learnings for future iterations:
+  - expo-file-system v19+ uses new class-based API: Paths.document, Directory, File classes
+  - Use new Directory(Paths.document, 'subdirName') instead of documentDirectory string
+  - Use new File(directory, filename) and file.copy(destinationFile) for file operations
+  - expo-document-picker getDocumentAsync returns { canceled, assets[] } structure
+  - Audio.Sound.createAsync for getting audio duration from picked files
+  - ALTER TABLE for adding columns to existing tables (with try/catch for migrations)
+  - NewRecording type requires all fields including nullable ones (title, description, original_filename)
+---

@@ -62,6 +62,9 @@ export interface Recording {
   duration_ms: number;
   type: RecordingType; // 'pronunciation' for word practice, 'external' for uploaded files
   word_id: number | null; // Only set for pronunciation recordings
+  title: string | null; // Optional title for external audio
+  description: string | null; // Optional description for external audio
+  original_filename: string | null; // Original filename from upload
   created_at: string; // ISO datetime string
 }
 

@@ -120,6 +120,9 @@ export function PronunciationPracticeScreen() {
         duration_ms: durationMs,
         type: 'pronunciation',
         word_id: currentWord.id,
+        title: null,
+        description: null,
+        original_filename: null,
       });
 
       setHasRecording(true);

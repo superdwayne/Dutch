@@ -327,13 +327,13 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 **Description:** As a user, I want to upload external audio files (podcasts, lessons) so I can learn from them.
 
 **Acceptance Criteria:**
-- [ ] File picker supporting common audio formats (mp3, m4a, wav)
-- [ ] Show file name and duration after selection
-- [ ] Optional title/description input
-- [ ] Upload button saves file to local storage
-- [ ] Progress indicator during file processing
-- [ ] Typecheck passes
-- [ ] Verify changes work on device/simulator
+- [x] File picker supporting common audio formats (mp3, m4a, wav)
+- [x] Show file name and duration after selection
+- [x] Optional title/description input
+- [x] Upload button saves file to local storage
+- [x] Progress indicator during file processing
+- [x] Typecheck passes
+- [x] Verify changes work on device/simulator
 
 ### US-029: Integrate transcription API for external audio
 **Description:** As a developer, I need to transcribe uploaded audio files to text.

@@ -119,10 +119,30 @@ export async function initializeDatabase(): Promise<void> {
       duration_ms INTEGER NOT NULL,
       type TEXT NOT NULL CHECK (type IN ('pronunciation', 'external')),
       word_id INTEGER,
+      title TEXT,
+      description TEXT,
+      original_filename TEXT,
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       FOREIGN KEY (word_id) REFERENCES words(id) ON DELETE SET NULL
     );
   `);
+
+  // Add new columns to existing recordings table if they don't exist (migration for existing databases)
+  try {
+    await database.execAsync(`ALTER TABLE recordings ADD COLUMN title TEXT`);
+  } catch {
+    // Column already exists, ignore
+  }
+  try {
+    await database.execAsync(`ALTER TABLE recordings ADD COLUMN description TEXT`);
+  } catch {
+    // Column already exists, ignore
+  }
+  try {
+    await database.execAsync(`ALTER TABLE recordings ADD COLUMN original_filename TEXT`);
+  } catch {
+    // Column already exists, ignore
+  }
 
   // Create index on type for filtering by recording type
   await database.execAsync(`
@@ -995,9 +1015,17 @@ export async function insertRecording(recording: NewRecording): Promise<number> 
   const database = await getDatabase();
 
   const result = await database.runAsync(
-    `INSERT INTO recordings (file_path, duration_ms, type, word_id)
-     VALUES (?, ?, ?, ?)`,
-    [recording.file_path, recording.duration_ms, recording.type, recording.word_id]
+    `INSERT INTO recordings (file_path, duration_ms, type, word_id, title, description, original_filename)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    [
+      recording.file_path,
+      recording.duration_ms,
+      recording.type,
+      recording.word_id,
+      recording.title,
+      recording.description,
+      recording.original_filename,
+    ]
   );
 
   return result.lastInsertRowId;
@@ -1012,7 +1040,7 @@ export async function getRecordings(type?: RecordingType): Promise<Recording[]> 
 
   if (type) {
     const rows = await database.getAllAsync<Recording>(
-      `SELECT id, file_path, duration_ms, type, word_id, created_at
+      `SELECT id, file_path, duration_ms, type, word_id, title, description, original_filename, created_at
        FROM recordings
        WHERE type = ?
        ORDER BY created_at DESC`,
@@ -1022,7 +1050,7 @@ export async function getRecordings(type?: RecordingType): Promise<Recording[]> 
   }
 
   const rows = await database.getAllAsync<Recording>(
-    `SELECT id, file_path, duration_ms, type, word_id, created_at
+    `SELECT id, file_path, duration_ms, type, word_id, title, description, original_filename, created_at
      FROM recordings
      ORDER BY created_at DESC`
   );
