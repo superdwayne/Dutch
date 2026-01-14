@@ -250,10 +250,10 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 **Description:** As a developer, I need to store audio recordings and transcripts so they persist on the device.
 
 **Acceptance Criteria:**
-- [ ] Create recordings table: id, file_path, duration_ms, type (pronunciation|external), word_id (nullable), created_at
-- [ ] Create transcripts table: id, recording_id, full_text, language, created_at
-- [ ] Create pronunciation_scores table: id, recording_id, word_id, score (0-100), feedback_json, created_at
-- [ ] Typecheck passes
+- [x] Create recordings table: id, file_path, duration_ms, type (pronunciation|external), word_id (nullable), created_at
+- [x] Create transcripts table: id, recording_id, full_text, language, created_at
+- [x] Create pronunciation_scores table: id, recording_id, word_id, score (0-100), feedback_json, created_at
+- [x] Typecheck passes
 
 ### US-022: Build audio hub screen
 **Description:** As a user, I want a central place to access all audio features.

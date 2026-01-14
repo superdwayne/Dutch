@@ -47,3 +47,49 @@ export interface ReviewHistory {
 }
 
 export type NewReviewHistory = Omit<ReviewHistory, 'id'>;
+
+/**
+ * Audio recording types
+ */
+export type RecordingType = 'pronunciation' | 'external';
+
+/**
+ * Audio recording entry for pronunciation practice or external audio
+ */
+export interface Recording {
+  id: number;
+  file_path: string;
+  duration_ms: number;
+  type: RecordingType; // 'pronunciation' for word practice, 'external' for uploaded files
+  word_id: number | null; // Only set for pronunciation recordings
+  created_at: string; // ISO datetime string
+}
+
+export type NewRecording = Omit<Recording, 'id' | 'created_at'>;
+
+/**
+ * Transcript of an audio recording
+ */
+export interface Transcript {
+  id: number;
+  recording_id: number;
+  full_text: string;
+  language: string; // e.g., 'nl' for Dutch
+  created_at: string; // ISO datetime string
+}
+
+export type NewTranscript = Omit<Transcript, 'id' | 'created_at'>;
+
+/**
+ * Pronunciation score for a word
+ */
+export interface PronunciationScore {
+  id: number;
+  recording_id: number;
+  word_id: number;
+  score: number; // 0-100 accuracy score
+  feedback_json: string; // JSON string with detailed feedback
+  created_at: string; // ISO datetime string
+}
+
+export type NewPronunciationScore = Omit<PronunciationScore, 'id' | 'created_at'>;

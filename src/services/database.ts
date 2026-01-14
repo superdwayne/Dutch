@@ -1,5 +1,19 @@
 import * as SQLite from 'expo-sqlite';
-import type { Word, NewWord, Progress, NewProgress, ReviewHistory, NewReviewHistory } from '../types/database';
+import type {
+  Word,
+  NewWord,
+  Progress,
+  NewProgress,
+  ReviewHistory,
+  NewReviewHistory,
+  Recording,
+  NewRecording,
+  Transcript,
+  NewTranscript,
+  PronunciationScore,
+  NewPronunciationScore,
+  RecordingType,
+} from '../types/database';
 import { allSeedVocabulary } from '../data/seedVocabulary';
 import {
   calculateSM2,
@@ -95,6 +109,70 @@ export async function initializeDatabase(): Promise<void> {
   // Create index on reviewed_at for time-based statistics
   await database.execAsync(`
     CREATE INDEX IF NOT EXISTS idx_review_history_reviewed_at ON review_history(reviewed_at);
+  `);
+
+  // Create recordings table for audio recordings (pronunciation practice and external uploads)
+  await database.execAsync(`
+    CREATE TABLE IF NOT EXISTS recordings (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      file_path TEXT NOT NULL,
+      duration_ms INTEGER NOT NULL,
+      type TEXT NOT NULL CHECK (type IN ('pronunciation', 'external')),
+      word_id INTEGER,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      FOREIGN KEY (word_id) REFERENCES words(id) ON DELETE SET NULL
+    );
+  `);
+
+  // Create index on type for filtering by recording type
+  await database.execAsync(`
+    CREATE INDEX IF NOT EXISTS idx_recordings_type ON recordings(type);
+  `);
+
+  // Create index on word_id for pronunciation recordings lookup
+  await database.execAsync(`
+    CREATE INDEX IF NOT EXISTS idx_recordings_word_id ON recordings(word_id);
+  `);
+
+  // Create transcripts table for storing transcribed text from recordings
+  await database.execAsync(`
+    CREATE TABLE IF NOT EXISTS transcripts (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      recording_id INTEGER NOT NULL UNIQUE,
+      full_text TEXT NOT NULL,
+      language TEXT NOT NULL DEFAULT 'nl',
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      FOREIGN KEY (recording_id) REFERENCES recordings(id) ON DELETE CASCADE
+    );
+  `);
+
+  // Create index on recording_id for transcript lookups
+  await database.execAsync(`
+    CREATE INDEX IF NOT EXISTS idx_transcripts_recording_id ON transcripts(recording_id);
+  `);
+
+  // Create pronunciation_scores table for AI pronunciation feedback
+  await database.execAsync(`
+    CREATE TABLE IF NOT EXISTS pronunciation_scores (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      recording_id INTEGER NOT NULL,
+      word_id INTEGER NOT NULL,
+      score INTEGER NOT NULL CHECK (score >= 0 AND score <= 100),
+      feedback_json TEXT NOT NULL DEFAULT '{}',
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      FOREIGN KEY (recording_id) REFERENCES recordings(id) ON DELETE CASCADE,
+      FOREIGN KEY (word_id) REFERENCES words(id) ON DELETE CASCADE
+    );
+  `);
+
+  // Create index on word_id for pronunciation score lookups by word
+  await database.execAsync(`
+    CREATE INDEX IF NOT EXISTS idx_pronunciation_scores_word_id ON pronunciation_scores(word_id);
+  `);
+
+  // Create index on recording_id for pronunciation score lookups by recording
+  await database.execAsync(`
+    CREATE INDEX IF NOT EXISTS idx_pronunciation_scores_recording_id ON pronunciation_scores(recording_id);
   `);
 }
 
