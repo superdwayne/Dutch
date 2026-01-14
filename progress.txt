@@ -526,3 +526,44 @@
   - resetAllProgress() deletes from review_history and progress tables but keeps words
   - QuizScreen now dynamically loads quiz length via getQuizLength() on each session start
 ---
+
+## Iteration 31 - Create database schema for audio recordings (US-021)
+- Created three new database tables for audio & pronunciation features:
+  - recordings table: id, file_path, duration_ms, type (pronunciation|external), word_id (nullable), created_at
+  - transcripts table: id, recording_id, full_text, language, created_at
+  - pronunciation_scores table: id, recording_id, word_id, score (0-100), feedback_json, created_at
+- Added TypeScript types: Recording, NewRecording, RecordingType, Transcript, NewTranscript, PronunciationScore, NewPronunciationScore
+- Added appropriate indexes for efficient queries
+- Files changed: src/types/database.ts, src/services/database.ts, PRD.md
+- Learnings for future iterations:
+  - recordings.word_id is nullable (only set for pronunciation recordings, not external uploads)
+  - transcripts.recording_id is UNIQUE (one transcript per recording)
+  - pronunciation_scores has separate foreign keys for recording_id and word_id
+  - Use CHECK constraint for enum-like columns: CHECK (type IN ('pronunciation', 'external'))
+  - Use CHECK constraint for range validation: CHECK (score >= 0 AND score <= 100)
+  - Use ON DELETE SET NULL for word_id in recordings (preserve recording even if word deleted)
+  - Use ON DELETE CASCADE for recording-dependent tables (delete cascades when recording deleted)
+---
+
+## Iteration 32 - Build audio hub screen (US-022)
+- Implemented full AudioScreen as central hub for audio features
+- Added two main sections: "Pronunciation Practice" and "Audio Library"
+- Pronunciation section shows first 5 words with navigation to practice screen
+- Audio Library section shows uploaded external audio files (if any)
+- Added quick action buttons: Practice (pronunciation) and Upload (audio files)
+- Created placeholder screens for future implementation:
+  - PronunciationPracticeScreen (US-023/US-024)
+  - AudioUploadScreen (US-028)
+  - TranscriptViewerScreen (US-030)
+  - AudioLibraryScreen (US-034)
+- Added getRecordings() function to database.ts for fetching recordings by type
+- Updated RootNavigator with new routes and navigation types
+- Files added: src/screens/PronunciationPracticeScreen.tsx, src/screens/AudioUploadScreen.tsx, src/screens/TranscriptViewerScreen.tsx, src/screens/AudioLibraryScreen.tsx
+- Files changed: src/screens/AudioScreen.tsx, src/services/database.ts, src/navigation/RootNavigator.tsx, src/screens/index.ts, PRD.md
+- Learnings for future iterations:
+  - Audio hub uses CompositeNavigationProp to combine tab and stack navigation
+  - getRecordings() can filter by RecordingType ('pronunciation' | 'external')
+  - Placeholder screens are useful for establishing navigation structure before full implementation
+  - SectionHeader component with optional "See All" action provides consistent UI pattern
+  - WordItem and AudioFileItem components can be reused in future screens
+---

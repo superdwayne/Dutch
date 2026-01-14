@@ -985,3 +985,29 @@ export async function resetAllProgress(): Promise<void> {
   // Delete all progress entries
   await database.runAsync('DELETE FROM progress');
 }
+
+/**
+ * Get recordings, optionally filtered by type
+ * @param type Optional recording type filter ('pronunciation' | 'external')
+ */
+export async function getRecordings(type?: RecordingType): Promise<Recording[]> {
+  const database = await getDatabase();
+
+  if (type) {
+    const rows = await database.getAllAsync<Recording>(
+      `SELECT id, file_path, duration_ms, type, word_id, created_at
+       FROM recordings
+       WHERE type = ?
+       ORDER BY created_at DESC`,
+      [type]
+    );
+    return rows;
+  }
+
+  const rows = await database.getAllAsync<Recording>(
+    `SELECT id, file_path, duration_ms, type, word_id, created_at
+     FROM recordings
+     ORDER BY created_at DESC`
+  );
+  return rows;
+}

@@ -259,12 +259,12 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 **Description:** As a user, I want a central place to access all audio features.
 
 **Acceptance Criteria:**
-- [ ] Audio screen with two main sections: "Pronunciation Practice" and "Audio Library"
-- [ ] Pronunciation section shows words available for practice
-- [ ] Audio Library section shows uploaded audio files
-- [ ] Navigation to recording and upload screens
-- [ ] Typecheck passes
-- [ ] Verify changes work on device/simulator
+- [x] Audio screen with two main sections: "Pronunciation Practice" and "Audio Library"
+- [x] Pronunciation section shows words available for practice
+- [x] Audio Library section shows uploaded audio files
+- [x] Navigation to recording and upload screens
+- [x] Typecheck passes
+- [x] Verify changes work on device/simulator
 
 ### US-023: Implement pronunciation recording component
 **Description:** As a user, I want to record myself saying Dutch words so I can practice pronunciation.

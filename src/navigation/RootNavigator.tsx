@@ -1,6 +1,7 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { BottomTabNavigator } from './BottomTabNavigator';
 import { WordListScreen, AddWordScreen, WordDetailScreen, SettingsScreen } from '../screens';
+import { PronunciationPracticeScreen, AudioUploadScreen, TranscriptViewerScreen, AudioLibraryScreen } from '../screens';
 
 export type RootStackParamList = {
   MainTabs: undefined;
@@ -8,6 +9,10 @@ export type RootStackParamList = {
   AddWord: undefined;
   WordDetail: { wordId: number };
   Settings: undefined;
+  PronunciationPractice: { wordId?: number } | undefined;
+  AudioUpload: undefined;
+  TranscriptViewer: { recordingId: number };
+  AudioLibrary: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -64,6 +69,62 @@ export function RootNavigator() {
         options={{
           headerShown: true,
           headerTitle: 'Settings',
+          headerBackTitle: 'Back',
+          headerTintColor: '#4f46e5',
+          headerShadowVisible: false,
+          headerStyle: {
+            backgroundColor: '#ffffff',
+          },
+        }}
+      />
+      <Stack.Screen
+        name="PronunciationPractice"
+        component={PronunciationPracticeScreen}
+        options={{
+          headerShown: true,
+          headerTitle: 'Pronunciation Practice',
+          headerBackTitle: 'Back',
+          headerTintColor: '#4f46e5',
+          headerShadowVisible: false,
+          headerStyle: {
+            backgroundColor: '#ffffff',
+          },
+        }}
+      />
+      <Stack.Screen
+        name="AudioUpload"
+        component={AudioUploadScreen}
+        options={{
+          headerShown: true,
+          headerTitle: 'Upload Audio',
+          headerBackTitle: 'Back',
+          headerTintColor: '#4f46e5',
+          headerShadowVisible: false,
+          headerStyle: {
+            backgroundColor: '#ffffff',
+          },
+        }}
+      />
+      <Stack.Screen
+        name="TranscriptViewer"
+        component={TranscriptViewerScreen}
+        options={{
+          headerShown: true,
+          headerTitle: 'Transcript',
+          headerBackTitle: 'Back',
+          headerTintColor: '#4f46e5',
+          headerShadowVisible: false,
+          headerStyle: {
+            backgroundColor: '#ffffff',
+          },
+        }}
+      />
+      <Stack.Screen
+        name="AudioLibrary"
+        component={AudioLibraryScreen}
+        options={{
+          headerShown: true,
+          headerTitle: 'Audio Library',
           headerBackTitle: 'Back',
           headerTintColor: '#4f46e5',
           headerShadowVisible: false,

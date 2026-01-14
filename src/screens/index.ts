@@ -7,3 +7,7 @@ export { WordListScreen } from './WordListScreen';
 export { AddWordScreen } from './AddWordScreen';
 export { WordDetailScreen } from './WordDetailScreen';
 export { SettingsScreen } from './SettingsScreen';
+export { PronunciationPracticeScreen } from './PronunciationPracticeScreen';
+export { AudioUploadScreen } from './AudioUploadScreen';
+export { TranscriptViewerScreen } from './TranscriptViewerScreen';
+export { AudioLibraryScreen } from './AudioLibraryScreen';
