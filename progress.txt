@@ -616,3 +616,25 @@
   - Random word selection uses do-while loop to ensure different word is selected
   - useFocusEffect better than useEffect for data that should refresh on navigation
 ---
+
+## Iteration 35 - Integrate speech-to-text API for pronunciation (US-025)
+- Created src/services/speechToText.ts with Google Cloud Speech-to-Text integration
+- Service functions:
+  - transcribeAudio(): Main function to transcribe audio files to text
+  - transcribeForPronunciation(): Configured specifically for Dutch word pronunciation
+  - saveApiKey(), getApiKey(), deleteApiKey(), hasApiKey(): API key management
+  - getErrorMessage(): Convert error codes to user-friendly messages
+- Configured for Dutch language (nl-NL) with LINEAR16 encoding at 44100Hz (expo-av default)
+- Comprehensive error handling with SpeechToTextError enum
+- Installed expo-secure-store for secure API key storage
+- Updated SettingsScreen with API key configuration UI section
+- Files added: src/services/speechToText.ts
+- Files changed: package.json, src/services/index.ts, src/screens/SettingsScreen.tsx, PRD.md
+- Learnings for future iterations:
+  - expo-file-system uses 'base64' string instead of FileSystem.EncodingType.Base64
+  - Google Speech API requires audio as base64 encoded content in request body
+  - Use SecureStore from expo-secure-store for storing sensitive data like API keys
+  - TranscriptionResult interface returns success, transcription, confidence, and optional error
+  - LINEAR16 encoding and 44100Hz sample rate match expo-av recording defaults
+  - Error types should map to user-friendly messages for graceful error handling
+---

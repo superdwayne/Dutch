@@ -1028,3 +1028,59 @@ export async function getRecordings(type?: RecordingType): Promise<Recording[]> 
   );
   return rows;
 }
+
+/**
+ * Insert a pronunciation score
+ * @param score Score data to insert
+ * @returns The ID of the inserted score
+ */
+export async function insertPronunciationScore(score: NewPronunciationScore): Promise<number> {
+  const database = await getDatabase();
+
+  const result = await database.runAsync(
+    `INSERT INTO pronunciation_scores (recording_id, word_id, score, feedback_json)
+     VALUES (?, ?, ?, ?)`,
+    [score.recording_id, score.word_id, score.score, score.feedback_json]
+  );
+
+  return result.lastInsertRowId;
+}
+
+/**
+ * Get pronunciation scores for a word
+ * @param wordId The word ID to get scores for
+ * @returns Array of pronunciation scores for the word
+ */
+export async function getPronunciationScoresByWord(wordId: number): Promise<PronunciationScore[]> {
+  const database = await getDatabase();
+
+  const rows = await database.getAllAsync<PronunciationScore>(
+    `SELECT id, recording_id, word_id, score, feedback_json, created_at
+     FROM pronunciation_scores
+     WHERE word_id = ?
+     ORDER BY created_at DESC`,
+    [wordId]
+  );
+
+  return rows;
+}
+
+/**
+ * Get the latest pronunciation score for a word
+ * @param wordId The word ID to get the score for
+ * @returns The most recent pronunciation score, or null if none exists
+ */
+export async function getLatestPronunciationScore(wordId: number): Promise<PronunciationScore | null> {
+  const database = await getDatabase();
+
+  const row = await database.getFirstAsync<PronunciationScore>(
+    `SELECT id, recording_id, word_id, score, feedback_json, created_at
+     FROM pronunciation_scores
+     WHERE word_id = ?
+     ORDER BY created_at DESC
+     LIMIT 1`,
+    [wordId]
+  );
+
+  return row || null;
+}

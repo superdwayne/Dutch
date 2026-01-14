@@ -1,10 +1,19 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Box, Text, VStack, HStack, Heading, Pressable, ScrollView } from '@gluestack-ui/themed';
-import { StyleSheet } from 'react-native';
-import { ChevronRight, ChevronDown, Volume2, SkipForward, Shuffle } from 'lucide-react-native';
+import { StyleSheet, ActivityIndicator } from 'react-native';
+import { ChevronRight, ChevronDown, Volume2, SkipForward, Shuffle, CheckCircle, AlertCircle, XCircle } from 'lucide-react-native';
 import { useFocusEffect, useRoute, RouteProp } from '@react-navigation/native';
 import { PronunciationRecorder } from '../components';
-import { getWords, getCategories, insertRecording } from '../services/database';
+import { getWords, getCategories, insertRecording, insertPronunciationScore } from '../services/database';
+import {
+  scorePronunciation,
+  getScoreColor,
+  getScoreBackgroundColor,
+  feedbackToJson,
+  PronunciationScoringResult,
+  FeedbackLevel,
+} from '../services/pronunciationScoring';
+import { hasApiKey } from '../services/speechToText';
 import { Word } from '../types/database';
 import { RootStackParamList } from '../navigation/RootNavigator';
 
@@ -21,8 +30,24 @@ export function PronunciationPracticeScreen() {
   const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [hasRecording, setHasRecording] = useState(false);
+  const [currentRecordingUri, setCurrentRecordingUri] = useState<string | null>(null);
+  const [currentRecordingId, setCurrentRecordingId] = useState<number | null>(null);
+
+  // Scoring state
+  const [isScoring, setIsScoring] = useState(false);
+  const [scoringResult, setScoringResult] = useState<PronunciationScoringResult | null>(null);
+  const [apiKeyConfigured, setApiKeyConfigured] = useState<boolean | null>(null);
 
   const currentWord = words[currentIndex];
+
+  // Check API key configuration
+  useEffect(() => {
+    const checkApiKey = async () => {
+      const configured = await hasApiKey();
+      setApiKeyConfigured(configured);
+    };
+    checkApiKey();
+  }, []);
 
   // Load words and categories
   const loadData = useCallback(async () => {
@@ -59,6 +84,9 @@ export function PronunciationPracticeScreen() {
   // Reset recording state when word changes
   useEffect(() => {
     setHasRecording(false);
+    setCurrentRecordingUri(null);
+    setCurrentRecordingId(null);
+    setScoringResult(null);
   }, [currentIndex]);
 
   // Navigate to next word
@@ -81,18 +109,53 @@ export function PronunciationPracticeScreen() {
     setCurrentIndex(randomIndex);
   };
 
-  // Handle recording completion - save to database
+  // Handle recording completion - save to database and score pronunciation
   const handleRecordingComplete = async (uri: string, durationMs: number) => {
     if (!currentWord) return;
 
     try {
-      await insertRecording({
+      // Save recording to database
+      const recordingId = await insertRecording({
         file_path: uri,
         duration_ms: durationMs,
         type: 'pronunciation',
         word_id: currentWord.id,
       });
+
       setHasRecording(true);
+      setCurrentRecordingUri(uri);
+      setCurrentRecordingId(recordingId);
+
+      // If API key is configured, score the pronunciation
+      if (apiKeyConfigured) {
+        setIsScoring(true);
+        setScoringResult(null);
+
+        try {
+          const result = await scorePronunciation(uri, currentWord.dutch);
+          setScoringResult(result);
+
+          // Save the score to database if successful
+          if (result.success && result.feedback) {
+            await insertPronunciationScore({
+              recording_id: recordingId,
+              word_id: currentWord.id,
+              score: result.score,
+              feedback_json: feedbackToJson(result.feedback),
+            });
+          }
+        } catch (error) {
+          console.error('Error scoring pronunciation:', error);
+          setScoringResult({
+            success: false,
+            score: 0,
+            feedback: null,
+            error: 'Failed to score pronunciation. Please try again.',
+          });
+        } finally {
+          setIsScoring(false);
+        }
+      }
     } catch (error) {
       console.error('Error saving recording:', error);
     }
@@ -101,6 +164,9 @@ export function PronunciationPracticeScreen() {
   // Handle recording deletion
   const handleRecordingDeleted = () => {
     setHasRecording(false);
+    setCurrentRecordingUri(null);
+    setCurrentRecordingId(null);
+    setScoringResult(null);
   };
 
   // Handle category selection
@@ -108,6 +174,20 @@ export function PronunciationPracticeScreen() {
     setSelectedCategory(category);
     setShowCategoryDropdown(false);
     setCurrentIndex(0);
+  };
+
+  // Get icon for feedback level
+  const getFeedbackIcon = (level: FeedbackLevel) => {
+    switch (level) {
+      case 'perfect':
+        return <CheckCircle size={24} color="#22c55e" />;
+      case 'good':
+        return <CheckCircle size={24} color="#84cc16" />;
+      case 'fair':
+        return <AlertCircle size={24} color="#f59e0b" />;
+      case 'needs_practice':
+        return <XCircle size={24} color="#ef4444" />;
+    }
   };
 
   if (isLoading) {
@@ -239,6 +319,102 @@ export function PronunciationPracticeScreen() {
             onRecordingComplete={handleRecordingComplete}
             onRecordingDeleted={handleRecordingDeleted}
           />
+
+          {/* Scoring Section */}
+          {hasRecording && apiKeyConfigured && (
+            <Box marginTop="$4">
+              {isScoring ? (
+                <VStack alignItems="center" space="sm">
+                  <ActivityIndicator size="large" color="#4f46e5" />
+                  <Text color="$coolGray500" fontSize="$sm">
+                    Analyzing pronunciation...
+                  </Text>
+                </VStack>
+              ) : scoringResult ? (
+                scoringResult.success && scoringResult.feedback ? (
+                  <Box
+                    borderRadius="$lg"
+                    padding="$4"
+                    style={[
+                      styles.scoreCard,
+                      { backgroundColor: getScoreBackgroundColor(scoringResult.score) },
+                    ]}
+                  >
+                    <HStack space="md" alignItems="center" marginBottom="$2">
+                      {getFeedbackIcon(scoringResult.feedback.level)}
+                      <VStack flex={1}>
+                        <Text
+                          fontWeight="$bold"
+                          fontSize="$lg"
+                          style={{ color: getScoreColor(scoringResult.score) }}
+                        >
+                          Score: {scoringResult.score}/100
+                        </Text>
+                        <Text color="$coolGray700" fontWeight="$medium">
+                          {scoringResult.feedback.message}
+                        </Text>
+                      </VStack>
+                    </HStack>
+
+                    {/* Score Progress Bar */}
+                    <Box style={styles.scoreBarContainer}>
+                      <Box
+                        style={[
+                          styles.scoreBar,
+                          {
+                            width: `${scoringResult.score}%`,
+                            backgroundColor: getScoreColor(scoringResult.score),
+                          },
+                        ]}
+                      />
+                    </Box>
+
+                    {/* Feedback Details */}
+                    {scoringResult.feedback.details && (
+                      <Text color="$coolGray600" fontSize="$sm" marginTop="$2">
+                        {scoringResult.feedback.details}
+                      </Text>
+                    )}
+                  </Box>
+                ) : (
+                  <Box
+                    backgroundColor="$red100"
+                    borderRadius="$lg"
+                    padding="$4"
+                  >
+                    <HStack space="sm" alignItems="center">
+                      <XCircle size={20} color="#ef4444" />
+                      <Text color="$red700" flex={1}>
+                        {scoringResult.error || 'Failed to score pronunciation.'}
+                      </Text>
+                    </HStack>
+                  </Box>
+                )
+              ) : null}
+            </Box>
+          )}
+
+          {/* API Key Not Configured Message */}
+          {hasRecording && apiKeyConfigured === false && (
+            <Box
+              backgroundColor="$amber100"
+              borderRadius="$lg"
+              padding="$4"
+              marginTop="$4"
+            >
+              <HStack space="sm" alignItems="flex-start">
+                <AlertCircle size={20} color="#f59e0b" />
+                <VStack flex={1}>
+                  <Text color="$amber800" fontWeight="$medium">
+                    API Key Not Configured
+                  </Text>
+                  <Text color="$amber700" fontSize="$sm">
+                    To get pronunciation feedback, add your Google Cloud Speech API key in Settings.
+                  </Text>
+                </VStack>
+              </HStack>
+            </Box>
+          )}
         </Box>
 
         {/* Navigation Buttons */}
@@ -270,8 +446,8 @@ export function PronunciationPracticeScreen() {
           </Pressable>
         </HStack>
 
-        {/* Encouragement Message */}
-        {hasRecording && (
+        {/* Encouragement Message (only if no scoring) */}
+        {hasRecording && !apiKeyConfigured && (
           <Box marginTop="$4" alignItems="center">
             <Text color="$green600" fontSize="$sm" textAlign="center">
               Recording saved! Try the next word or record again.
@@ -341,5 +517,21 @@ const styles = StyleSheet.create({
     marginTop: 12,
     paddingVertical: 8,
     paddingHorizontal: 16,
+  },
+  scoreCard: {
+    borderWidth: 1,
+    borderColor: 'rgba(0,0,0,0.05)',
+  },
+  scoreBarContainer: {
+    width: '100%',
+    height: 8,
+    backgroundColor: 'rgba(0,0,0,0.1)',
+    borderRadius: 4,
+    overflow: 'hidden',
+    marginTop: 8,
+  },
+  scoreBar: {
+    height: '100%',
+    borderRadius: 4,
   },
 });

@@ -304,13 +304,13 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 **Description:** As a user, I want AI feedback on my pronunciation so I know how to improve.
 
 **Acceptance Criteria:**
-- [ ] Compare transcribed text with target Dutch word
-- [ ] Calculate pronunciation score (0-100) based on accuracy
-- [ ] Generate feedback: "Perfect!", "Good - minor issues", "Try again - [specific issue]"
-- [ ] Display score with visual indicator (color-coded)
-- [ ] Save score to pronunciation_scores table
-- [ ] Typecheck passes
-- [ ] Verify changes work on device/simulator
+- [x] Compare transcribed text with target Dutch word
+- [x] Calculate pronunciation score (0-100) based on accuracy
+- [x] Generate feedback: "Perfect!", "Good - minor issues", "Try again - [specific issue]"
+- [x] Display score with visual indicator (color-coded)
+- [x] Save score to pronunciation_scores table
+- [x] Typecheck passes
+- [x] Verify changes work on device/simulator
 
 ### US-027: Add pronunciation history to word detail
 **Description:** As a user, I want to see my pronunciation history for each word.
