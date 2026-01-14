@@ -138,3 +138,16 @@
   - Use indexes on frequently queried columns (category, dutch)
   - Database is lazy-initialized on first getDatabase() call
 ---
+
+## Iteration 11 - Create words table schema (US-002 completion)
+- Verified words table already exists in src/services/database.ts with correct schema
+- Words table has: id, dutch, english, category, is_custom, created_at columns
+- initializeDatabase() function serves as migration/initialization script
+- Indexes created on category and dutch columns for performance
+- TypeScript typecheck passes
+- Files changed: PRD.md
+- Learnings for future iterations:
+  - Database schema was fully implemented in iteration 10 when setting up expo-sqlite
+  - initializeDatabase() creates tables with CREATE TABLE IF NOT EXISTS (idempotent)
+  - US-002 words table requirements were fulfilled by existing implementation
+---

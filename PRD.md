@@ -37,9 +37,9 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 
 **Acceptance Criteria:**
 - [x] Set up local database (SQLite via expo-sqlite or similar)
-- [ ] Create words table: id, dutch, english, category, is_custom, created_at
-- [ ] Create migration/initialization script
-- [ ] Typecheck passes
+- [x] Create words table: id, dutch, english, category, is_custom, created_at
+- [x] Create migration/initialization script
+- [x] Typecheck passes
 
 ### US-003: Create database schema for learning progress
 **Description:** As a developer, I need to track learning data per word for spaced repetition and statistics.
