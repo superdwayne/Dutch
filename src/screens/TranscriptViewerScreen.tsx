@@ -1,11 +1,18 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
-import { ScrollView, Pressable, ActivityIndicator, StyleSheet } from 'react-native';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { ScrollView, Pressable, ActivityIndicator, StyleSheet, View } from 'react-native';
 import { Box, Text, VStack, HStack, Heading } from '@gluestack-ui/themed';
-import { Play, Pause, FileText, AlertCircle } from 'lucide-react-native';
+import { Play, Pause, FileText, AlertCircle, BookOpen, Eye } from 'lucide-react-native';
 import { Audio, AVPlaybackStatus } from 'expo-av';
 import { useRoute, RouteProp, useFocusEffect } from '@react-navigation/native';
 import type { RootStackParamList } from '../navigation/RootNavigator';
-import { getRecordingById, getTranscriptByRecordingId } from '../services/database';
+import { getRecordingById, getTranscriptByRecordingId, getAllDutchWordsSet } from '../services/database';
+import {
+  parseAndClassifyText,
+  calculateHighlightStats,
+  getTokenColor,
+  type TextToken,
+  type HighlightStats,
+} from '../services/wordHighlighting';
 import type { Recording, Transcript, TranscriptSegment } from '../types/database';
 
 type TranscriptViewerRouteProp = RouteProp<RootStackParamList, 'TranscriptViewer'>;
@@ -38,6 +45,10 @@ export function TranscriptViewerScreen() {
   const [transcript, setTranscript] = useState<Transcript | null>(null);
   const [segments, setSegments] = useState<TranscriptSegment[]>([]);
 
+  // Word highlighting state
+  const [knownWordsSet, setKnownWordsSet] = useState<Set<string>>(new Set());
+  const [highlightingEnabled, setHighlightingEnabled] = useState(true);
+
   // Audio playback state
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentPosition, setCurrentPosition] = useState(0);
@@ -56,6 +67,10 @@ export function TranscriptViewerScreen() {
     try {
       setLoading(true);
       setError(null);
+
+      // Load known words set for highlighting
+      const wordsSet = await getAllDutchWordsSet();
+      setKnownWordsSet(wordsSet);
 
       const recordingData = await getRecordingById(recordingId);
       if (!recordingData) {
@@ -236,6 +251,24 @@ export function TranscriptViewerScreen() {
   // Calculate progress percentage
   const progressPercent = duration > 0 ? (currentPosition / duration) * 100 : 0;
 
+  // Memoized word highlighting for full transcript
+  const highlightData = useMemo(() => {
+    if (!transcript) return null;
+
+    const tokens = parseAndClassifyText(transcript.full_text, knownWordsSet);
+    const stats = calculateHighlightStats(tokens);
+
+    return { tokens, stats };
+  }, [transcript, knownWordsSet]);
+
+  // Memoized highlighted segments
+  const highlightedSegments = useMemo(() => {
+    return segments.map(segment => ({
+      ...segment,
+      tokens: parseAndClassifyText(segment.text, knownWordsSet),
+    }));
+  }, [segments, knownWordsSet]);
+
   // Loading state
   if (loading) {
     return (
@@ -340,6 +373,96 @@ export function TranscriptViewerScreen() {
         </HStack>
       </Box>
 
+      {/* Word Highlighting Stats Bar */}
+      {highlightData && (
+        <Box
+          backgroundColor="$white"
+          paddingHorizontal="$4"
+          paddingVertical="$3"
+          borderBottomWidth={1}
+          borderBottomColor="$coolGray200"
+        >
+          <HStack alignItems="center" justifyContent="space-between">
+            {/* Stats */}
+            <HStack space="md" alignItems="center">
+              <HStack space="xs" alignItems="center">
+                <BookOpen size={16} color="#6b7280" />
+                <Text fontSize="$sm" color="$coolGray600">
+                  {highlightData.stats.knownPercentage}% known
+                </Text>
+              </HStack>
+              <Text fontSize="$xs" color="$coolGray400">|</Text>
+              <Text fontSize="$xs" color="$coolGray500">
+                {highlightData.stats.knownWords}/{highlightData.stats.totalWords} words
+              </Text>
+            </HStack>
+
+            {/* Toggle Highlighting Button */}
+            <Pressable
+              onPress={() => setHighlightingEnabled(!highlightingEnabled)}
+              style={({ pressed }) => [
+                styles.toggleButton,
+                highlightingEnabled && styles.toggleButtonActive,
+                pressed && styles.toggleButtonPressed,
+              ]}
+            >
+              <HStack space="xs" alignItems="center">
+                <Eye size={14} color={highlightingEnabled ? '#4f46e5' : '#6b7280'} />
+                <Text
+                  fontSize="$xs"
+                  fontWeight="$medium"
+                  color={highlightingEnabled ? '$indigo600' : '$coolGray500'}
+                >
+                  Highlight
+                </Text>
+              </HStack>
+            </Pressable>
+          </HStack>
+
+          {/* Progress Bar */}
+          <Box
+            marginTop="$2"
+            height={6}
+            backgroundColor="$coolGray200"
+            borderRadius="$full"
+            overflow="hidden"
+          >
+            <Box
+              height="100%"
+              backgroundColor={highlightData.stats.knownPercentage >= 70 ? '$green500' : highlightData.stats.knownPercentage >= 40 ? '$amber500' : '$red500'}
+              borderRadius="$full"
+              width={`${highlightData.stats.knownPercentage}%`}
+            />
+          </Box>
+
+          {/* Legend */}
+          <HStack space="md" marginTop="$2">
+            <HStack space="xs" alignItems="center">
+              <Box
+                width={12}
+                height={12}
+                borderRadius="$sm"
+                backgroundColor="#dcfce7"
+                borderWidth={1}
+                borderColor="#86efac"
+              />
+              <Text fontSize="$xs" color="$coolGray500">Known</Text>
+            </HStack>
+            <HStack space="xs" alignItems="center">
+              <Box
+                width={12}
+                height={12}
+                borderRadius="$sm"
+                backgroundColor="#fef3c7"
+                borderWidth={1}
+                borderColor="#fcd34d"
+              />
+              <Text fontSize="$xs" color="$coolGray500">Unknown</Text>
+            </HStack>
+          </HStack>
+        </Box>
+      )}
+
       {/* Transcript Content */}
       <ScrollView
         ref={scrollViewRef}
@@ -347,9 +470,9 @@ export function TranscriptViewerScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={true}
       >
-        {segments.length > 0 ? (
+        {highlightedSegments.length > 0 ? (
           <VStack space="sm" padding="$4">
-            {segments.map((segment, index) => (
+            {highlightedSegments.map((segment, index) => (
               <Pressable
                 key={index}
                 onPress={() => handleSegmentTap(segment, index)}
@@ -364,24 +487,97 @@ export function TranscriptViewerScreen() {
                   {formatTime(segment.startTimeMs)}
                 </Text>
 
-                {/* Segment Text */}
-                <Text
-                  style={[
-                    styles.segmentText,
-                    currentSegmentIndex === index && styles.segmentTextHighlighted,
-                  ]}
-                >
-                  {segment.text}
-                </Text>
+                {/* Segment Text with Word Highlighting */}
+                <View style={styles.segmentTextContainer}>
+                  {highlightingEnabled ? (
+                    // Render highlighted tokens
+                    segment.tokens.map((token, tokenIndex) => {
+                      if (token.type === 'whitespace') {
+                        return <Text key={tokenIndex} style={styles.segmentText}>{token.text}</Text>;
+                      }
+
+                      if (token.type === 'punctuation') {
+                        return (
+                          <Text
+                            key={tokenIndex}
+                            style={[
+                              styles.segmentText,
+                              currentSegmentIndex === index && styles.segmentTextHighlighted,
+                            ]}
+                          >
+                            {token.text}
+                          </Text>
+                        );
+                      }
+
+                      const colors = getTokenColor(token.type);
+                      return (
+                        <Text
+                          key={tokenIndex}
+                          style={[
+                            styles.segmentText,
+                            styles.highlightedWord,
+                            { backgroundColor: colors.backgroundColor, color: colors.textColor },
+                            currentSegmentIndex === index && styles.segmentTextHighlighted,
+                          ]}
+                        >
+                          {token.text}
+                        </Text>
+                      );
+                    })
+                  ) : (
+                    // Render plain text when highlighting is disabled
+                    <Text
+                      style={[
+                        styles.segmentText,
+                        currentSegmentIndex === index && styles.segmentTextHighlighted,
+                      ]}
+                    >
+                      {segment.text}
+                    </Text>
+                  )}
+                </View>
               </Pressable>
             ))}
           </VStack>
         ) : (
           // Fallback: Display full text if no segments
           <Box padding="$4">
-            <Text fontSize="$md" color="$coolGray800" lineHeight={24}>
-              {transcript.full_text}
-            </Text>
+            {highlightingEnabled && highlightData ? (
+              <View style={styles.segmentTextContainer}>
+                {highlightData.tokens.map((token, tokenIndex) => {
+                  if (token.type === 'whitespace') {
+                    return <Text key={tokenIndex} style={styles.segmentText}>{token.text}</Text>;
+                  }
+
+                  if (token.type === 'punctuation') {
+                    return (
+                      <Text key={tokenIndex} style={styles.segmentText}>
+                        {token.text}
+                      </Text>
+                    );
+                  }
+
+                  const colors = getTokenColor(token.type);
+                  return (
+                    <Text
+                      key={tokenIndex}
+                      style={[
+                        styles.segmentText,
+                        styles.highlightedWord,
+                        { backgroundColor: colors.backgroundColor, color: colors.textColor },
+                      ]}
+                    >
+                      {token.text}
+                    </Text>
+                  );
+                })}
+              </View>
+            ) : (
+              <Text fontSize="$md" color="$coolGray800" lineHeight={24}>
+                {transcript.full_text}
+              </Text>
+            )}
           </Box>
         )}
 
@@ -416,6 +612,21 @@ const styles = StyleSheet.create({
     opacity: 0.8,
     transform: [{ scale: 0.95 }],
   },
+  toggleButton: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+    backgroundColor: '#f3f4f6',
+    borderWidth: 1,
+    borderColor: '#e5e7eb',
+  },
+  toggleButtonActive: {
+    backgroundColor: '#eef2ff',
+    borderColor: '#c7d2fe',
+  },
+  toggleButtonPressed: {
+    opacity: 0.7,
+  },
   segmentContainer: {
     backgroundColor: '#ffffff',
     borderRadius: 12,
@@ -441,6 +652,11 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     marginBottom: 4,
   },
+  segmentTextContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'baseline',
+  },
   segmentText: {
     fontSize: 16,
     color: '#374151',
@@ -449,5 +665,10 @@ const styles = StyleSheet.create({
   segmentTextHighlighted: {
     color: '#3730a3',
     fontWeight: '500',
+  },
+  highlightedWord: {
+    borderRadius: 4,
+    paddingHorizontal: 2,
+    overflow: 'hidden',
   },
 });

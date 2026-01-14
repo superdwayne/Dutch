@@ -746,3 +746,27 @@
   - Progress bar seek needs @ts-ignore for accessing native event width
   - Audio.setAudioModeAsync({ allowsRecordingIOS: false, playsInSilentModeIOS: true }) for playback
 ---
+
+## Iteration 41 - Implement word highlighting in transcripts (US-031)
+- Created getAllDutchWordsSet() in database.ts for fast word lookup
+- Created src/services/wordHighlighting.ts with:
+  - parseTextIntoTokens() to split text into words/punctuation/whitespace
+  - classifyTokens() to mark tokens as known/unknown based on user's word list
+  - calculateHighlightStats() for percentage of known words
+  - getTokenColor() for consistent highlighting colors
+- Updated TranscriptViewerScreen with:
+  - Stats bar showing percentage of known words and toggle button
+  - Color-coded progress bar (green/amber/red based on percentage)
+  - Legend showing known (green) and unknown (yellow/amber) colors
+  - Highlighted word rendering with flexWrap for proper text flow
+  - Toggle to enable/disable highlighting
+- Files added: src/services/wordHighlighting.ts
+- Files changed: src/services/database.ts, src/services/index.ts, src/screens/TranscriptViewerScreen.tsx, PRD.md
+- Learnings for future iterations:
+  - Use regex /([a-zA-ZÀ-ÿ']+)|([^\s\w]+)|(\s+)/g to parse text into words, punctuation, whitespace
+  - View with flexDirection: 'row' and flexWrap: 'wrap' for inline text with highlights
+  - useMemo for expensive computations like token parsing and classification
+  - Normalize words with diacritic handling (é→e, ü→u, etc.) for comparison
+  - TextToken interface with type union 'known' | 'unknown' | 'punctuation' | 'whitespace'
+  - HighlightStats tracks totalWords, knownWords, unknownWords, and uniqueUnknownWords map
+---

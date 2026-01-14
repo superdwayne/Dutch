@@ -1275,6 +1275,26 @@ export interface RecordingWithTranscriptStatus extends Recording {
 }
 
 /**
+ * Get all Dutch words as a Set for fast lookup (used for transcript highlighting)
+ * @returns Set of lowercase Dutch words from the user's word list
+ */
+export async function getAllDutchWordsSet(): Promise<Set<string>> {
+  const database = await getDatabase();
+
+  const rows = await database.getAllAsync<{ dutch: string }>(
+    `SELECT dutch FROM words`
+  );
+
+  const wordSet = new Set<string>();
+  for (const row of rows) {
+    // Add lowercase version for case-insensitive matching
+    wordSet.add(row.dutch.toLowerCase());
+  }
+
+  return wordSet;
+}
+
+/**
  * Get external recordings with transcript status
  * @returns Array of external recordings with their transcript status
  */

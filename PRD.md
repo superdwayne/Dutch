@@ -361,13 +361,13 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 **Description:** As a user, I want to see which words I know vs. don't know in transcripts.
 
 **Acceptance Criteria:**
-- [ ] Parse transcript into individual words
-- [ ] Cross-reference with user's word list
-- [ ] Highlight known words in green
-- [ ] Highlight unknown words in orange/yellow
-- [ ] Show percentage of known words in transcript
-- [ ] Typecheck passes
-- [ ] Verify changes work on device/simulator
+- [x] Parse transcript into individual words
+- [x] Cross-reference with user's word list
+- [x] Highlight known words in green
+- [x] Highlight unknown words in orange/yellow
+- [x] Show percentage of known words in transcript
+- [x] Typecheck passes
+- [x] Verify changes work on device/simulator
 
 ### US-032: Auto-extract vocabulary from transcripts
 **Description:** As a user, I want to automatically add new words from transcripts to my word list.
