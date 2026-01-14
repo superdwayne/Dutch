@@ -4,7 +4,7 @@ import { useFocusEffect, useNavigation, CompositeNavigationProp } from '@react-n
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Box, Text, VStack, HStack, Heading } from '@gluestack-ui/themed';
-import { BookOpen, HelpCircle, List, Headphones, BarChart3, Flame, Clock } from 'lucide-react-native';
+import { BookOpen, HelpCircle, List, Headphones, BarChart3, Flame, Clock, Settings } from 'lucide-react-native';
 import { getWordsDueForReviewCount, getDailyStreak } from '../services/database';
 import type { BottomTabParamList } from '../navigation/BottomTabNavigator';
 import type { RootStackParamList } from '../navigation/RootNavigator';
@@ -171,6 +171,11 @@ export function HomeScreen() {
                 icon={<BarChart3 size={ICON_SIZE} color={PRIMARY_COLOR} />}
                 label="Statistics"
                 onPress={() => navigation.navigate('Stats')}
+              />
+              <NavButton
+                icon={<Settings size={ICON_SIZE} color={SECONDARY_COLOR} />}
+                label="Settings"
+                onPress={() => navigation.navigate('Settings')}
               />
             </HStack>
           </VStack>

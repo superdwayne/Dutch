@@ -480,3 +480,31 @@
   - Use Alert.alert with style: 'destructive' for delete confirmation
   - Inline editing mode: toggle isEditing state, pre-populate TextInput values
 ---
+
+## Iteration 29 - Add daily reminder notifications (US-019)
+- Installed expo-notifications and @react-native-community/datetimepicker packages
+- Created src/services/notifications.ts with:
+  - configureNotifications() for app startup notification handler
+  - getReminderSettings() / saveReminderSettings() for AsyncStorage persistence
+  - scheduleDailyReminder() with DailyTriggerInput for recurring notifications
+  - Notifications only fire if words are due (checked via getWordsDueForReviewCount)
+  - formatReminderTime() for 12-hour time display
+- Created src/screens/SettingsScreen.tsx with:
+  - Daily reminder toggle (Switch component)
+  - Time picker using DateTimePicker (platform-aware)
+  - Permission request on toggle enable
+  - Info note about notification conditions
+- Updated App.tsx to initialize notifications on startup
+- Added Settings route to RootNavigator
+- Added Settings button on HomeScreen
+- Files added: src/services/notifications.ts, src/screens/SettingsScreen.tsx
+- Files changed: App.tsx, package.json, src/screens/index.ts, src/services/index.ts, src/navigation/RootNavigator.tsx, src/screens/HomeScreen.tsx, PRD.md
+- Learnings for future iterations:
+  - expo-notifications uses DailyTriggerInput with SchedulableTriggerInputTypes.DAILY for recurring notifications
+  - Use Notifications.scheduleNotificationAsync with unique identifier to manage specific notifications
+  - cancelScheduledNotificationAsync(id) cancels a specific scheduled notification
+  - DateTimePicker from @react-native-community/datetimepicker handles time selection
+  - Platform.OS check needed for DateTimePicker display mode (spinner on iOS, default on Android)
+  - Store reminder time as "hour:minute" string in AsyncStorage, parse back with split(':')
+  - requestPermissionsAsync() returns status 'granted' | 'denied' | 'undetermined'
+---

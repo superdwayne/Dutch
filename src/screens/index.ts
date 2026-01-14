@@ -6,3 +6,4 @@ export { StatsScreen } from './StatsScreen';
 export { WordListScreen } from './WordListScreen';
 export { AddWordScreen } from './AddWordScreen';
 export { WordDetailScreen } from './WordDetailScreen';
+export { SettingsScreen } from './SettingsScreen';

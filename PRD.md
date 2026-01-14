@@ -224,12 +224,12 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 **Description:** As a user, I want reminders so I don't forget to practice daily.
 
 **Acceptance Criteria:**
-- [ ] Settings option to enable/disable daily reminder
-- [ ] Time picker to set reminder time
-- [ ] Push notification: "You have X words to review today!"
-- [ ] Notification only fires if words are due
-- [ ] Typecheck passes
-- [ ] Verify changes work on device/simulator
+- [x] Settings option to enable/disable daily reminder
+- [x] Time picker to set reminder time
+- [x] Push notification: "You have X words to review today!"
+- [x] Notification only fires if words are due
+- [x] Typecheck passes
+- [x] Verify changes work on device/simulator
 
 ### US-020: Create settings screen
 **Description:** As a user, I want settings so I can customize my learning experience.
