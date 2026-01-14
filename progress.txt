@@ -1,0 +1,17 @@
+# Progress Log
+
+## Learnings
+(Patterns discovered during implementation)
+- Use `npx create-expo-app@latest . --template blank-typescript` to initialize Expo project
+- TypeScript typecheck: `npx tsc --noEmit`
+
+---
+
+## Iteration 1 - Initialize Expo React Native project with TypeScript
+- Created Expo React Native project with TypeScript template
+- Files added: App.tsx, index.ts, app.json, tsconfig.json, package.json, assets/
+- Learnings for future iterations:
+  - Cannot create expo project in non-empty directory, need to use temp dir
+  - TypeScript is configured via tsconfig.json (extends expo/tsconfig.base)
+  - Main entry point is index.ts which registers App.tsx
+---
