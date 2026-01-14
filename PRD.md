@@ -156,13 +156,13 @@ A mobile application to help English speakers learn Dutch vocabulary through mul
 **Description:** As a user, I want a quiz session so I can test myself on multiple words.
 
 **Acceptance Criteria:**
-- [ ] Quiz screen with mode toggle (Multiple Choice / Type Answer)
-- [ ] 10 questions per session (configurable)
-- [ ] Progress bar showing current question
-- [ ] Records each answer to review_history
-- [ ] Updates spaced repetition data based on correct/incorrect
-- [ ] Typecheck passes
-- [ ] Verify changes work on device/simulator
+- [x] Quiz screen with mode toggle (Multiple Choice / Type Answer)
+- [x] 10 questions per session (configurable)
+- [x] Progress bar showing current question
+- [x] Records each answer to review_history
+- [x] Updates spaced repetition data based on correct/incorrect
+- [x] Typecheck passes
+- [x] Verify changes work on device/simulator
 
 ### US-014: Build quiz results screen
 **Description:** As a user, I want to see my quiz results so I know how well I performed.
