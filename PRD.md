@@ -76,15 +76,15 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
 **Description:** As a user, I want the app to come with starter vocabulary so I can begin learning immediately.
 
 **Acceptance Criteria:**
-- [ ] Create `src/lib/data/seedWords.ts` with vocabulary from existing app:
+- [x] Create `src/lib/data/seedWords.ts` with vocabulary from existing app:
   - Common Words (50 words)
   - Food & Drink (30 words)
   - Travel (30 words)
   - Numbers (20 words)
   - Greetings & Phrases (20 words)
-- [ ] Create `seedDatabase()` function that populates words if database is empty
-- [ ] Call seed function on app initialization (in a client component or hook)
-- [ ] Typecheck passes
+- [x] Create `seedDatabase()` function that populates words if database is empty
+- [x] Call seed function on app initialization (in a client component or hook)
+- [x] Typecheck passes
 
 ---
 
