@@ -27,6 +27,40 @@
   - Next.js create-next-app now defaults to Tailwind v4
   - oklch color format is now standard in shadcn/ui
   - Build must be run from web/ directory
+- No "typecheck" script in package.json - use `npx tsc --noEmit` directly
+---
+
+## Iteration 2 - US-002: Set up IndexedDB database schema with Dexie.js
+- What was implemented:
+  - Installed Dexie.js for IndexedDB wrapper
+  - Created src/lib/db.ts with full typed database schema
+  - All tables: words, progress, reviewHistory, recordings, transcripts, pronunciationScores, quizHistory, settings
+  - Proper TypeScript interfaces for all entity types
+  - Exported typed database instance
+- Files changed:
+  - web/package.json - added dexie dependency
+  - web/src/lib/db.ts - new file with database schema
+- Learnings for future iterations:
+  - Dexie.js v4 uses EntityTable<T, 'id'> for typed table definitions
+  - Schema indexes defined in version().stores() using comma-separated field names
+  - No typecheck script exists - use `npx tsc --noEmit` to verify types
+---
+
+## Iteration 3 - US-003: Create database service layer with CRUD operations
+- What was implemented:
+  - Created src/lib/services/database.ts with full CRUD operations
+  - Word operations: getAllWords, getWordById, addWord, deleteWord, getWordsByCategory
+  - Progress operations: getProgress, updateProgress (creates or updates)
+  - Review history operations: addReviewHistory, getReviewHistoryForWord
+  - Settings operations: getSettings, updateSettings with defaults
+  - All functions properly typed with TypeScript
+- Files changed:
+  - web/src/lib/services/database.ts - new file with all service functions
+- Learnings for future iterations:
+  - crypto.randomUUID() works in modern browsers for UUID generation
+  - Dexie where().equals().first() returns undefined if not found
+  - deleteWord cascades to delete associated progress, reviewHistory, and pronunciationScores
+  - Settings use 'default' as singleton ID pattern
 ---
 
 ## Previous Mobile App Learnings (Reference)

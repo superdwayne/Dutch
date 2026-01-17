@@ -61,14 +61,14 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
 **Description:** As a developer, I need service functions to interact with the database so that components don't directly manipulate IndexedDB.
 
 **Acceptance Criteria:**
-- [ ] Create `src/lib/services/database.ts` with functions:
+- [x] Create `src/lib/services/database.ts` with functions:
   - `getAllWords()`, `getWordById(id)`, `addWord(word)`, `deleteWord(id)`
   - `getWordsByCategory(category)`
   - `getProgress(wordId)`, `updateProgress(wordId, data)`
   - `addReviewHistory(entry)`, `getReviewHistoryForWord(wordId)`
   - `getSettings()`, `updateSettings(settings)`
-- [ ] All functions are properly typed with TypeScript
-- [ ] Typecheck passes
+- [x] All functions are properly typed with TypeScript
+- [x] Typecheck passes
 
 ---
 

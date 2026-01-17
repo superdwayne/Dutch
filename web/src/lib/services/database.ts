@@ -1,0 +1,115 @@
+import { db, type Word, type Progress, type ReviewHistory, type Settings } from '../db';
+
+// Generate UUID for new records
+function generateId(): string {
+  return crypto.randomUUID();
+}
+
+// ============ Word Operations ============
+
+export async function getAllWords(): Promise<Word[]> {
+  return db.words.toArray();
+}
+
+export async function getWordById(id: string): Promise<Word | undefined> {
+  return db.words.get(id);
+}
+
+export async function addWord(word: Omit<Word, 'id' | 'createdAt'>): Promise<string> {
+  const id = generateId();
+  const newWord: Word = {
+    ...word,
+    id,
+    createdAt: new Date().toISOString(),
+  };
+  await db.words.add(newWord);
+  return id;
+}
+
+export async function deleteWord(id: string): Promise<void> {
+  // Delete associated progress and review history
+  await db.progress.where('wordId').equals(id).delete();
+  await db.reviewHistory.where('wordId').equals(id).delete();
+  await db.pronunciationScores.where('wordId').equals(id).delete();
+  await db.words.delete(id);
+}
+
+export async function getWordsByCategory(category: string): Promise<Word[]> {
+  return db.words.where('category').equals(category).toArray();
+}
+
+// ============ Progress Operations ============
+
+export async function getProgress(wordId: string): Promise<Progress | undefined> {
+  return db.progress.where('wordId').equals(wordId).first();
+}
+
+export async function updateProgress(
+  wordId: string,
+  data: Omit<Progress, 'id' | 'wordId'>
+): Promise<void> {
+  const existing = await getProgress(wordId);
+
+  if (existing) {
+    await db.progress.update(existing.id, data);
+  } else {
+    const newProgress: Progress = {
+      id: generateId(),
+      wordId,
+      ...data,
+    };
+    await db.progress.add(newProgress);
+  }
+}
+
+// ============ Review History Operations ============
+
+export async function addReviewHistory(
+  entry: Omit<ReviewHistory, 'id'>
+): Promise<string> {
+  const id = generateId();
+  const newEntry: ReviewHistory = {
+    ...entry,
+    id,
+  };
+  await db.reviewHistory.add(newEntry);
+  return id;
+}
+
+export async function getReviewHistoryForWord(wordId: string): Promise<ReviewHistory[]> {
+  return db.reviewHistory.where('wordId').equals(wordId).toArray();
+}
+
+// ============ Settings Operations ============
+
+const DEFAULT_SETTINGS: Settings = {
+  id: 'default',
+  defaultQuizLength: 10,
+  dailyReminderEnabled: false,
+  theme: 'light',
+};
+
+export async function getSettings(): Promise<Settings> {
+  const settings = await db.settings.get('default');
+  if (!settings) {
+    // Initialize with default settings
+    await db.settings.add(DEFAULT_SETTINGS);
+    return DEFAULT_SETTINGS;
+  }
+  return settings;
+}
+
+export async function updateSettings(
+  updates: Partial<Omit<Settings, 'id'>>
+): Promise<void> {
+  const existing = await db.settings.get('default');
+  if (existing) {
+    await db.settings.update('default', updates);
+  } else {
+    const newSettings: Settings = {
+      ...DEFAULT_SETTINGS,
+      ...updates,
+    };
+    await db.settings.add(newSettings);
+  }
+}
