@@ -109,13 +109,13 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
 **Description:** As a user, I need a consistent navigation structure so I can move between sections of the app.
 
 **Acceptance Criteria:**
-- [ ] Create responsive layout with sidebar navigation (desktop) and bottom tabs (mobile)
-- [ ] Navigation items: Home, Learn, Quiz, Words, Audio, Stats, Settings
-- [ ] Each nav item has appropriate icon (use Lucide React)
-- [ ] Active state styling for current route
-- [ ] Mobile: bottom tab bar, Desktop: left sidebar
-- [ ] Typecheck passes
-- [ ] Verify layout works in browser at mobile and desktop widths
+- [x] Create responsive layout with sidebar navigation (desktop) and bottom tabs (mobile)
+- [x] Navigation items: Home, Learn, Quiz, Words, Audio, Stats, Settings
+- [x] Each nav item has appropriate icon (use Lucide React)
+- [x] Active state styling for current route
+- [x] Mobile: bottom tab bar, Desktop: left sidebar
+- [x] Typecheck passes
+- [x] Verify layout works in browser at mobile and desktop widths
 
 ---
 
