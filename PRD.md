@@ -43,8 +43,8 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
 **Description:** As a developer, I need a local database to persist vocabulary and learning progress in the browser.
 
 **Acceptance Criteria:**
-- [ ] Install Dexie.js for IndexedDB wrapper
-- [ ] Create `src/lib/db.ts` with database schema matching existing tables:
+- [x] Install Dexie.js for IndexedDB wrapper
+- [x] Create `src/lib/db.ts` with database schema matching existing tables:
   - `words`: id, dutch, english, category, isCustom, createdAt
   - `progress`: id, wordId, easeFactor, interval, repetitions, nextReviewDate, lastReviewDate
   - `reviewHistory`: id, wordId, correct, responseTimeMs, reviewedAt
@@ -52,8 +52,8 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
   - `transcripts`: id, recordingId, fullText, segmentsJson, createdAt
   - `pronunciationScores`: id, wordId, score, feedback, recordingPath, createdAt
   - `quizHistory`: id, score, totalQuestions, mode, completedAt
-- [ ] Export typed database instance
-- [ ] Typecheck passes
+- [x] Export typed database instance
+- [x] Typecheck passes
 
 ---
 
