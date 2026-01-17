@@ -92,12 +92,12 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
 **Description:** As a developer, I need the SM-2 algorithm implemented so that the learning system can schedule reviews optimally.
 
 **Acceptance Criteria:**
-- [ ] Create `src/lib/services/spacedRepetition.ts`
-- [ ] Implement `calculateNextReview(quality, currentProgress)` returning new ease factor, interval, and next review date
-- [ ] Quality scale: 0-5 (0-2 = incorrect, 3-5 = correct with varying ease)
-- [ ] Implement `getWordsDueForReview()` returning words where nextReviewDate <= today
-- [ ] Implement `getNewWordsToLearn(limit)` returning words with no progress record
-- [ ] Typecheck passes
+- [x] Create `src/lib/services/spacedRepetition.ts`
+- [x] Implement `calculateNextReview(quality, currentProgress)` returning new ease factor, interval, and next review date
+- [x] Quality scale: 0-5 (0-2 = incorrect, 3-5 = correct with varying ease)
+- [x] Implement `getWordsDueForReview()` returning words where nextReviewDate <= today
+- [x] Implement `getNewWordsToLearn(limit)` returning words with no progress record
+- [x] Typecheck passes
 
 ---
 
