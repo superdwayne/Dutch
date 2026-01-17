@@ -1,483 +1,640 @@
-# PRD: Dutch Vocabulary Learning App
+# PRD: Convert Dutch Learning App to Next.js Web Application
 
 ## Introduction
 
-A mobile application to help English speakers learn Dutch vocabulary through multiple learning methods including flashcards, spaced repetition, quizzes, and audio-based learning. The app provides preset vocabulary organized by categories, custom word addition, pronunciation practice with AI-powered feedback, and the ability to upload external audio (podcasts, lessons) for transcription and vocabulary extraction. Detailed statistics track learning progress across all activities.
+Convert the existing React Native/Expo Dutch vocabulary learning app into a modern Next.js web application. This conversion replaces the mobile app entirely with a responsive web app that works on all devices. The primary goal is enabling cross-device progress sharing, starting with local browser storage and architecting for future cloud sync with user accounts.
+
+The app helps English speakers learn Dutch vocabulary through spaced repetition flashcards, quizzes, pronunciation practice with AI scoring, and comprehensive progress tracking.
 
 ## Goals
 
-- Enable effective Dutch vocabulary acquisition through varied learning methods
-- Provide structured vocabulary via themed categories (common words, food, travel, etc.)
-- Allow users to add and learn custom vocabulary
-- Implement spaced repetition algorithm for optimal memory retention
-- Deliver detailed progress statistics (accuracy, weak areas, time spent)
-- Enable pronunciation practice with AI-powered scoring and feedback
-- Support external audio upload with automatic transcription
-- Auto-extract new vocabulary from transcripts with known/unknown word highlighting
-- Create an intuitive mobile experience for iOS and Android
+- Replace the React Native mobile app with a fully-featured Next.js web application
+- Maintain feature parity: flashcards, quizzes, pronunciation, audio upload, statistics
+- Implement responsive design that works well on desktop, tablet, and mobile browsers
+- Use IndexedDB for local storage with a schema designed for future cloud migration
+- Enable microphone-based pronunciation recording and scoring via Web APIs
+- Achieve clean, maintainable codebase using Next.js App Router, Tailwind CSS, and shadcn/ui
 
 ## User Stories
 
-### US-001: Set up React Native project structure
-**Description:** As a developer, I need a properly configured React Native project so I can build the mobile app.
+---
 
-**Acceptance Criteria:**
-- [x] Initialize Expo React Native project with TypeScript
-- [x] Install and configure gluestack-ui component library
-- [x] Install and configure NativeWind (Tailwind CSS)
-- [x] Install Lucide React Native for icons
-- [x] Install React Native Reanimated for animations
-- [x] Configure React Navigation with bottom tabs
-- [x] Set up folder structure (screens, components, services, hooks, types, constants)
-- [x] Configure dark mode theming support
-- [x] Typecheck passes
-
-### US-002: Create database schema for words
-**Description:** As a developer, I need to store vocabulary words so they persist on the device.
-
-**Acceptance Criteria:**
-- [x] Set up local database (SQLite via expo-sqlite or similar)
-- [x] Create words table: id, dutch, english, category, is_custom, created_at
-- [x] Create migration/initialization script
-- [x] Typecheck passes
-
-### US-003: Create database schema for learning progress
-**Description:** As a developer, I need to track learning data per word for spaced repetition and statistics.
-
-**Acceptance Criteria:**
-- [x] Create progress table: id, word_id, ease_factor, interval, next_review_date, repetitions, last_reviewed
-- [x] Create review_history table: id, word_id, correct, response_time_ms, reviewed_at
-- [x] Typecheck passes
-
-### US-004: Seed preset Dutch vocabulary by category
-**Description:** As a user, I want preset vocabulary so I can start learning immediately without adding words manually.
-
-**Acceptance Criteria:**
-- [x] Add "Common Words" category (50 most frequent words)
-- [x] Add "Food & Drink" category (30 words)
-- [x] Add "Travel" category (30 words)
-- [x] Add "Numbers" category (20 words)
-- [x] Add "Greetings & Phrases" category (20 words)
-- [x] Seed data loads on first app launch
-- [x] Typecheck passes
-
-### US-005: Create home screen with navigation
-**Description:** As a user, I want a home screen so I can access different learning modes and features.
-
-**Acceptance Criteria:**
-- [x] Home screen displays app title and welcome message
-- [x] Navigation buttons: Learn, Quiz, Word List, Audio, Statistics
-- [x] Shows daily streak counter
-- [x] Shows words due for review count
-- [x] Typecheck passes
-- [x] Verify changes work on device/simulator
-
-### US-006: Build word list screen with category filter
-**Description:** As a user, I want to browse all vocabulary words filtered by category.
-
-**Acceptance Criteria:**
-- [x] Display scrollable list of words (Dutch + English)
-- [x] Category filter dropdown (All, Common Words, Food, Travel, etc.)
-- [x] Visual indicator for custom words
-- [x] Search bar to filter words by text
-- [x] Typecheck passes
-- [x] Verify changes work on device/simulator
-
-### US-007: Implement add custom word screen
-**Description:** As a user, I want to add my own Dutch words so I can learn vocabulary relevant to me.
-
-**Acceptance Criteria:**
-- [x] Form with Dutch word input field
-- [x] English translation input field
-- [x] Category selector (existing categories + "Custom")
-- [x] Save button adds word to database with is_custom=true
-- [x] Validation: both fields required, no duplicates
-- [x] Typecheck passes
-- [x] Verify changes work on device/simulator
-
-### US-008: Build flashcard component
-**Description:** As a user, I want flashcards so I can practice word recognition by revealing translations.
-
-**Acceptance Criteria:**
-- [x] Card displays Dutch word on front
-- [x] Tap to flip and reveal English translation
-- [x] Smooth flip animation
-- [x] Shows category label on card
-- [x] Typecheck passes
-- [x] Verify changes work on device/simulator
-
-### US-009: Implement flashcard learning session
-**Description:** As a user, I want to study flashcards in a session so I can review multiple words.
-
-**Acceptance Criteria:**
-- [x] Learn screen shows flashcard component
-- [x] "Know it" and "Still learning" buttons after reveal
-- [x] Progress indicator (e.g., 5/20 cards)
-- [x] Session pulls words due for review first, then random
-- [x] Records response to review_history table
-- [x] Typecheck passes
-- [x] Verify changes work on device/simulator
-
-### US-010: Implement spaced repetition algorithm (SM-2)
-**Description:** As a user, I want smart scheduling so words I struggle with appear more often.
-
-**Acceptance Criteria:**
-- [x] Implement SM-2 algorithm for calculating next review date
-- [x] Update ease_factor based on response quality (0-5 scale)
-- [x] "Know it" = quality 4-5, "Still learning" = quality 1-2
-- [x] Calculate and store next_review_date in progress table
-- [x] New words start with interval=1 day, ease_factor=2.5
-- [x] Typecheck passes
-
-### US-011: Build multiple choice quiz component
-**Description:** As a user, I want quizzes so I can test my knowledge with multiple choice questions.
-
-**Acceptance Criteria:**
-- [x] Display Dutch word as question
-- [x] Show 4 answer options (1 correct + 3 random distractors)
-- [x] Highlight correct/incorrect on selection
-- [x] Distractors pulled from same category when possible
-- [x] Typecheck passes
-- [x] Verify changes work on device/simulator
-
-### US-012: Build type-the-answer quiz component
-**Description:** As a user, I want to type translations so I can practice active recall.
-
-**Acceptance Criteria:**
-- [x] Display Dutch word as prompt
-- [x] Text input for typing English translation
-- [x] Submit button to check answer
-- [x] Case-insensitive comparison
-- [x] Show correct answer if wrong
-- [x] Typecheck passes
-- [x] Verify changes work on device/simulator
-
-### US-013: Implement quiz session screen
-**Description:** As a user, I want a quiz session so I can test myself on multiple words.
-
-**Acceptance Criteria:**
-- [x] Quiz screen with mode toggle (Multiple Choice / Type Answer)
-- [x] 10 questions per session (configurable)
-- [x] Progress bar showing current question
-- [x] Records each answer to review_history
-- [x] Updates spaced repetition data based on correct/incorrect
-- [x] Typecheck passes
-- [x] Verify changes work on device/simulator
-
-### US-014: Build quiz results screen
-**Description:** As a user, I want to see my quiz results so I know how well I performed.
-
-**Acceptance Criteria:**
-- [x] Display score (e.g., 8/10 correct)
-- [x] Percentage and performance message
-- [x] List of incorrect answers with correct translations
-- [x] "Try Again" and "Back to Home" buttons
-- [x] Typecheck passes
-- [x] Verify changes work on device/simulator
-
-### US-015: Create statistics dashboard screen
-**Description:** As a user, I want detailed statistics so I can track my learning progress over time.
-
-**Acceptance Criteria:**
-- [x] Total words learned count (reviewed at least once with success)
-- [x] Overall accuracy percentage
-- [x] Current streak (consecutive days with reviews)
-- [x] Words due for review today
-- [x] Typecheck passes
-- [x] Verify changes work on device/simulator
-
-### US-016: Add accuracy breakdown by category
-**Description:** As a user, I want to see accuracy per category so I know my weak areas.
-
-**Acceptance Criteria:**
-- [x] List each category with accuracy percentage
-- [x] Visual bar showing relative performance
-- [x] Sort by lowest accuracy (weak areas first)
-- [x] Tap category to filter word list to that category
-- [x] Typecheck passes
-- [x] Verify changes work on device/simulator
-
-### US-017: Add time-based statistics
-**Description:** As a user, I want to see time spent learning so I can track my study habits.
-
-**Acceptance Criteria:**
-- [x] Total time spent in app (calculated from review_history)
-- [x] Average session duration
-- [x] Words reviewed today/this week/this month
-- [x] Simple line chart showing reviews per day (last 7 days)
-- [x] Typecheck passes
-- [x] Verify changes work on device/simulator
-
-### US-018: Implement word detail/edit screen
-**Description:** As a user, I want to view and edit word details so I can correct mistakes or add notes.
-
-**Acceptance Criteria:**
-- [x] Tap word in list to open detail screen
-- [x] Display Dutch, English, category, custom flag
-- [x] Show learning stats for this word (times reviewed, accuracy)
-- [x] Edit button for custom words only
-- [x] Delete button for custom words only
-- [x] Typecheck passes
-- [x] Verify changes work on device/simulator
-
-### US-019: Add daily reminder notifications
-**Description:** As a user, I want reminders so I don't forget to practice daily.
-
-**Acceptance Criteria:**
-- [x] Settings option to enable/disable daily reminder
-- [x] Time picker to set reminder time
-- [x] Push notification: "You have X words to review today!"
-- [x] Notification only fires if words are due
-- [x] Typecheck passes
-- [x] Verify changes work on device/simulator
-
-### US-020: Create settings screen
-**Description:** As a user, I want settings so I can customize my learning experience.
-
-**Acceptance Criteria:**
-- [x] Daily reminder toggle and time setting
-- [x] Quiz length setting (5, 10, 15, 20 questions)
-- [x] Reset progress button (with confirmation)
-- [x] App version display
-- [x] Typecheck passes
-- [x] Verify changes work on device/simulator
+### Phase 1: Project Foundation
 
 ---
 
-## Audio & Pronunciation Features
-
-### US-021: Create database schema for audio recordings
-**Description:** As a developer, I need to store audio recordings and transcripts so they persist on the device.
+### US-001: Initialize Next.js project with core dependencies
+**Description:** As a developer, I need a properly configured Next.js project so that I have a foundation to build the web app.
 
 **Acceptance Criteria:**
-- [x] Create recordings table: id, file_path, duration_ms, type (pronunciation|external), word_id (nullable), created_at
-- [x] Create transcripts table: id, recording_id, full_text, language, created_at
-- [x] Create pronunciation_scores table: id, recording_id, word_id, score (0-100), feedback_json, created_at
+- [x] Create new Next.js 14+ project with App Router in a `web/` directory
+- [x] Configure TypeScript with strict mode
+- [x] Install and configure Tailwind CSS
+- [x] Install shadcn/ui and initialize with default theme
+- [x] Set primary color to indigo (#4f46e5) to match existing app
+- [x] Create basic layout.tsx with metadata (title: "Dutch - Learn Dutch Vocabulary")
+- [x] Create placeholder home page that renders "Dutch Learning App"
 - [x] Typecheck passes
+- [x] `npm run dev` starts without errors
 
-### US-022: Build audio hub screen
-**Description:** As a user, I want a central place to access all audio features.
+---
+
+### US-002: Set up IndexedDB database schema with Dexie.js
+**Description:** As a developer, I need a local database to persist vocabulary and learning progress in the browser.
 
 **Acceptance Criteria:**
-- [x] Audio screen with two main sections: "Pronunciation Practice" and "Audio Library"
-- [x] Pronunciation section shows words available for practice
-- [x] Audio Library section shows uploaded audio files
-- [x] Navigation to recording and upload screens
-- [x] Typecheck passes
-- [x] Verify changes work on device/simulator
+- [ ] Install Dexie.js for IndexedDB wrapper
+- [ ] Create `src/lib/db.ts` with database schema matching existing tables:
+  - `words`: id, dutch, english, category, isCustom, createdAt
+  - `progress`: id, wordId, easeFactor, interval, repetitions, nextReviewDate, lastReviewDate
+  - `reviewHistory`: id, wordId, correct, responseTimeMs, reviewedAt
+  - `recordings`: id, wordId, filePath, durationMs, type, title, description, createdAt
+  - `transcripts`: id, recordingId, fullText, segmentsJson, createdAt
+  - `pronunciationScores`: id, wordId, score, feedback, recordingPath, createdAt
+  - `quizHistory`: id, score, totalQuestions, mode, completedAt
+- [ ] Export typed database instance
+- [ ] Typecheck passes
 
-### US-023: Implement pronunciation recording component
-**Description:** As a user, I want to record myself saying Dutch words so I can practice pronunciation.
+---
 
-**Acceptance Criteria:**
-- [x] Microphone button to start/stop recording
-- [x] Visual recording indicator (waveform or pulsing icon)
-- [x] Maximum recording duration of 10 seconds
-- [x] Playback button to hear my recording
-- [x] Save recording to local storage
-- [x] Typecheck passes
-- [x] Verify changes work on device/simulator
-
-### US-024: Build pronunciation practice screen
-**Description:** As a user, I want a dedicated screen to practice pronouncing words from my word list.
+### US-003: Create database service layer with CRUD operations
+**Description:** As a developer, I need service functions to interact with the database so that components don't directly manipulate IndexedDB.
 
 **Acceptance Criteria:**
-- [x] Display Dutch word to pronounce
-- [x] Show English translation for context
-- [x] Recording component integrated
-- [x] "Next word" button to move to another word
-- [x] Option to filter by category
-- [x] Typecheck passes
-- [x] Verify changes work on device/simulator
+- [ ] Create `src/lib/services/database.ts` with functions:
+  - `getAllWords()`, `getWordById(id)`, `addWord(word)`, `deleteWord(id)`
+  - `getWordsByCategory(category)`
+  - `getProgress(wordId)`, `updateProgress(wordId, data)`
+  - `addReviewHistory(entry)`, `getReviewHistoryForWord(wordId)`
+  - `getSettings()`, `updateSettings(settings)`
+- [ ] All functions are properly typed with TypeScript
+- [ ] Typecheck passes
 
-### US-025: Integrate speech-to-text API for pronunciation
-**Description:** As a developer, I need to convert user recordings to text for comparison.
+---
 
-**Acceptance Criteria:**
-- [x] Integrate speech recognition API (Google Cloud Speech or Azure Speech)
-- [x] Configure for Dutch language (nl-NL)
-- [x] Service function that takes audio file and returns transcribed text
-- [x] Handle API errors gracefully with user feedback
-- [x] Typecheck passes
-
-### US-026: Implement AI pronunciation scoring
-**Description:** As a user, I want AI feedback on my pronunciation so I know how to improve.
+### US-004: Seed database with initial Dutch vocabulary
+**Description:** As a user, I want the app to come with starter vocabulary so I can begin learning immediately.
 
 **Acceptance Criteria:**
-- [x] Compare transcribed text with target Dutch word
-- [x] Calculate pronunciation score (0-100) based on accuracy
-- [x] Generate feedback: "Perfect!", "Good - minor issues", "Try again - [specific issue]"
-- [x] Display score with visual indicator (color-coded)
-- [x] Save score to pronunciation_scores table
-- [x] Typecheck passes
-- [x] Verify changes work on device/simulator
+- [ ] Create `src/lib/data/seedWords.ts` with vocabulary from existing app:
+  - Common Words (50 words)
+  - Food & Drink (30 words)
+  - Travel (30 words)
+  - Numbers (20 words)
+  - Greetings & Phrases (20 words)
+- [ ] Create `seedDatabase()` function that populates words if database is empty
+- [ ] Call seed function on app initialization (in a client component or hook)
+- [ ] Typecheck passes
 
-### US-027: Add pronunciation history to word detail
-**Description:** As a user, I want to see my pronunciation history for each word.
+---
 
-**Acceptance Criteria:**
-- [x] Word detail screen shows pronunciation section
-- [x] List of past attempts with scores and dates
-- [x] Playback button for each saved recording
-- [x] Average pronunciation score for the word
-- [x] Typecheck passes
-- [x] Verify changes work on device/simulator
-
-### US-028: Build audio file upload screen
-**Description:** As a user, I want to upload external audio files (podcasts, lessons) so I can learn from them.
+### US-005: Implement spaced repetition (SM-2) algorithm service
+**Description:** As a developer, I need the SM-2 algorithm implemented so that the learning system can schedule reviews optimally.
 
 **Acceptance Criteria:**
-- [x] File picker supporting common audio formats (mp3, m4a, wav)
-- [x] Show file name and duration after selection
-- [x] Optional title/description input
-- [x] Upload button saves file to local storage
-- [x] Progress indicator during file processing
-- [x] Typecheck passes
-- [x] Verify changes work on device/simulator
+- [ ] Create `src/lib/services/spacedRepetition.ts`
+- [ ] Implement `calculateNextReview(quality, currentProgress)` returning new ease factor, interval, and next review date
+- [ ] Quality scale: 0-5 (0-2 = incorrect, 3-5 = correct with varying ease)
+- [ ] Implement `getWordsDueForReview()` returning words where nextReviewDate <= today
+- [ ] Implement `getNewWordsToLearn(limit)` returning words with no progress record
+- [ ] Typecheck passes
 
-### US-029: Integrate transcription API for external audio
-**Description:** As a developer, I need to transcribe uploaded audio files to text.
+---
 
-**Acceptance Criteria:**
-- [x] Integrate transcription API (Google Cloud Speech-to-Text or Whisper)
-- [x] Support Dutch language transcription
-- [x] Handle longer audio files (up to 30 minutes)
-- [x] Return timestamped transcript segments
-- [x] Save transcript to transcripts table
-- [x] Typecheck passes
+### Phase 2: Core UI Components
 
-### US-030: Build transcript viewer screen
-**Description:** As a user, I want to view transcripts so I can read along with the audio.
+---
+
+### US-006: Create app shell layout with navigation
+**Description:** As a user, I need a consistent navigation structure so I can move between sections of the app.
 
 **Acceptance Criteria:**
-- [x] Display full transcript text with timestamps
-- [x] Audio player controls (play, pause, seek)
-- [x] Highlight current segment during playback
-- [x] Tap segment to jump to that point in audio
-- [x] Typecheck passes
-- [x] Verify changes work on device/simulator
+- [ ] Create responsive layout with sidebar navigation (desktop) and bottom tabs (mobile)
+- [ ] Navigation items: Home, Learn, Quiz, Words, Audio, Stats, Settings
+- [ ] Each nav item has appropriate icon (use Lucide React)
+- [ ] Active state styling for current route
+- [ ] Mobile: bottom tab bar, Desktop: left sidebar
+- [ ] Typecheck passes
+- [ ] Verify layout works in browser at mobile and desktop widths
 
-### US-031: Implement word highlighting in transcripts
-**Description:** As a user, I want to see which words I know vs. don't know in transcripts.
+---
 
-**Acceptance Criteria:**
-- [x] Parse transcript into individual words
-- [x] Cross-reference with user's word list
-- [x] Highlight known words in green
-- [x] Highlight unknown words in orange/yellow
-- [x] Show percentage of known words in transcript
-- [x] Typecheck passes
-- [x] Verify changes work on device/simulator
-
-### US-032: Auto-extract vocabulary from transcripts
-**Description:** As a user, I want to automatically add new words from transcripts to my word list.
+### US-007: Build Home dashboard page
+**Description:** As a user, I want a dashboard showing my learning status so I know what to do next.
 
 **Acceptance Criteria:**
-- [x] "Extract New Words" button on transcript screen
-- [x] List unknown words with frequency count
-- [x] Auto-fetch English translations via translation API
-- [x] Checkboxes to select which words to add
-- [x] "Add Selected" saves words with category "From Audio"
-- [x] Typecheck passes
-- [x] Verify changes work on device/simulator
+- [ ] Create `/app/page.tsx` (home route)
+- [ ] Display welcome message with current date
+- [ ] Show stats cards: Words Learned, Words Due for Review, Current Streak, Overall Accuracy
+- [ ] Quick action buttons: Start Learning, Take Quiz, Browse Words
+- [ ] Fetch real data from IndexedDB via services
+- [ ] Typecheck passes
+- [ ] Verify changes work in browser
 
-### US-033: Integrate translation API for vocabulary extraction
-**Description:** As a developer, I need to auto-translate Dutch words to English for vocabulary extraction.
+---
 
-**Acceptance Criteria:**
-- [x] Integrate translation API (Google Translate or DeepL)
-- [x] Batch translation support (multiple words at once)
-- [x] Dutch to English translation
-- [x] Cache translations to reduce API calls
-- [x] Typecheck passes
-
-### US-034: Build audio library management screen
-**Description:** As a user, I want to manage my uploaded audio files.
+### US-008: Create Flashcard component with flip animation
+**Description:** As a user, I want an animated flashcard so I can study vocabulary interactively.
 
 **Acceptance Criteria:**
-- [x] List all uploaded audio files with titles and durations
-- [x] Show transcription status (pending, complete, failed)
-- [x] Tap to open transcript viewer
-- [x] Delete button with confirmation
-- [x] Sort by date added
-- [x] Typecheck passes
-- [x] Verify changes work on device/simulator
+- [ ] Create `src/components/Flashcard.tsx` client component
+- [ ] Card shows Dutch word on front, English translation on back
+- [ ] Click/tap flips card with 3D rotation animation (CSS transforms)
+- [ ] Card has consistent styling (rounded corners, shadow, indigo accent)
+- [ ] Props: `dutch: string`, `english: string`, `onFlip?: () => void`
+- [ ] Typecheck passes
+- [ ] Verify flip animation works in browser
 
-### US-035: Add pronunciation statistics to dashboard
-**Description:** As a user, I want to see my pronunciation progress in statistics.
+---
+
+### US-009: Build Learn page with flashcard session
+**Description:** As a user, I want to study vocabulary with flashcards so I can learn new words and review due words.
 
 **Acceptance Criteria:**
-- [x] Average pronunciation score across all words
-- [x] Number of words practiced with pronunciation
-- [x] Improvement trend (compare recent vs. older scores)
-- [x] List of words needing pronunciation practice (low scores)
-- [x] Typecheck passes
-- [x] Verify changes work on device/simulator
+- [ ] Create `/app/learn/page.tsx`
+- [ ] Load session of up to 20 words (mix of due reviews + new words)
+- [ ] Display current card number and total (e.g., "Card 3 of 20")
+- [ ] Show Flashcard component for current word
+- [ ] After flip, show "Know It" and "Still Learning" buttons
+- [ ] Track responses and advance to next card
+- [ ] Typecheck passes
+- [ ] Verify flashcard session works in browser
+
+---
+
+### US-010: Implement learning session completion and progress update
+**Description:** As a user, I want my responses recorded so the app remembers what I know.
+
+**Acceptance Criteria:**
+- [ ] When user clicks "Know It" or "Still Learning", update progress via SM-2 algorithm
+- [ ] "Know It" = quality 4, "Still Learning" = quality 2
+- [ ] Save review to reviewHistory table
+- [ ] After last card, show session summary: cards reviewed, known count, learning count
+- [ ] "Back to Home" button returns to dashboard
+- [ ] Typecheck passes
+- [ ] Verify progress is persisted (refresh page, check words due count changes)
+
+---
+
+### Phase 3: Quiz System
+
+---
+
+### US-011: Create MultipleChoiceQuiz component
+**Description:** As a user, I want multiple choice quizzes so I can test my vocabulary knowledge.
+
+**Acceptance Criteria:**
+- [ ] Create `src/components/MultipleChoiceQuiz.tsx`
+- [ ] Display Dutch word as question
+- [ ] Show 4 answer options (1 correct + 3 random distractors)
+- [ ] Highlight correct/incorrect on selection (green/red)
+- [ ] Props: `word`, `options`, `onAnswer(correct: boolean)`
+- [ ] Disable options after answer is selected
+- [ ] Typecheck passes
+- [ ] Verify quiz interaction works in browser
+
+---
+
+### US-012: Create TypeAnswerQuiz component
+**Description:** As a user, I want to type answers so I can practice active recall.
+
+**Acceptance Criteria:**
+- [ ] Create `src/components/TypeAnswerQuiz.tsx`
+- [ ] Display Dutch word, user types English translation
+- [ ] Submit with Enter key or Submit button
+- [ ] Show correct/incorrect feedback with the right answer
+- [ ] Case-insensitive comparison, trim whitespace
+- [ ] Props: `word`, `onAnswer(correct: boolean)`
+- [ ] Typecheck passes
+- [ ] Verify type-answer works in browser
+
+---
+
+### US-013: Build Quiz page with mode selection
+**Description:** As a user, I want to choose quiz modes and configure quiz length.
+
+**Acceptance Criteria:**
+- [ ] Create `/app/quiz/page.tsx`
+- [ ] Mode selection: Multiple Choice or Type Answer
+- [ ] Quiz length selector: 5, 10, 15, 20 questions
+- [ ] "Start Quiz" button begins quiz session
+- [ ] Store selected mode and show appropriate component
+- [ ] Typecheck passes
+- [ ] Verify mode selection works in browser
+
+---
+
+### US-014: Implement quiz session flow and scoring
+**Description:** As a user, I want to complete a full quiz and see my score.
+
+**Acceptance Criteria:**
+- [ ] Track current question number and score during quiz
+- [ ] Progress indicator showing "Question X of Y"
+- [ ] After each answer, automatically advance to next question (1s delay)
+- [ ] After last question, show results: score, percentage, time taken
+- [ ] Save quiz result to quizHistory table
+- [ ] "Try Again" and "Back to Home" buttons
+- [ ] Typecheck passes
+- [ ] Verify full quiz flow works in browser
+
+---
+
+### Phase 4: Word Management
+
+---
+
+### US-015: Build Word List page with search and filtering
+**Description:** As a user, I want to browse all vocabulary so I can see what words are available.
+
+**Acceptance Criteria:**
+- [ ] Create `/app/words/page.tsx`
+- [ ] Display scrollable list of all words (Dutch - English)
+- [ ] Search input filters words by Dutch or English text
+- [ ] Category filter dropdown: All, Common Words, Food & Drink, Travel, Numbers, Greetings
+- [ ] Show word count for current filter
+- [ ] Typecheck passes
+- [ ] Verify search and filter work in browser
+
+---
+
+### US-016: Create Word Detail modal/page
+**Description:** As a user, I want to see details about a word including my learning progress.
+
+**Acceptance Criteria:**
+- [ ] Click on word in list opens detail view (modal or `/app/words/[id]/page.tsx`)
+- [ ] Show: Dutch word, English translation, category
+- [ ] Show progress: ease factor, interval, next review date, times reviewed
+- [ ] Show accuracy: correct/incorrect ratio from review history
+- [ ] "Delete" button for custom words only (with confirmation)
+- [ ] Typecheck passes
+- [ ] Verify word detail displays correctly in browser
+
+---
+
+### US-017: Build Add Word form
+**Description:** As a user, I want to add my own vocabulary so I can learn words relevant to me.
+
+**Acceptance Criteria:**
+- [ ] Create `/app/words/add/page.tsx` or modal accessible from word list
+- [ ] Form fields: Dutch word (required), English translation (required), Category (dropdown)
+- [ ] Validate: both fields required, check for duplicate Dutch word
+- [ ] On submit, save to database with isCustom=true
+- [ ] Show success message and clear form / redirect to word list
+- [ ] Typecheck passes
+- [ ] Verify adding custom word works in browser
+
+---
+
+### Phase 5: Audio & Pronunciation
+
+---
+
+### US-018: Create audio playback service using Web Audio API
+**Description:** As a developer, I need audio playback capabilities for pronunciation features.
+
+**Acceptance Criteria:**
+- [ ] Create `src/lib/services/audio.ts`
+- [ ] Implement `playAudio(url: string)` function
+- [ ] Implement `stopAudio()` function
+- [ ] Handle audio loading states and errors
+- [ ] Support both blob URLs and remote URLs
+- [ ] Typecheck passes
+
+---
+
+### US-019: Create microphone recording component
+**Description:** As a user, I want to record my pronunciation so it can be scored.
+
+**Acceptance Criteria:**
+- [ ] Create `src/components/AudioRecorder.tsx`
+- [ ] Request microphone permission on first use
+- [ ] Record button starts recording, shows recording indicator
+- [ ] Stop button ends recording
+- [ ] Display recording duration while recording
+- [ ] Return audio blob on completion via `onRecordingComplete(blob)` prop
+- [ ] Typecheck passes
+- [ ] Verify recording works in browser (test with actual microphone)
+
+---
+
+### US-020: Implement pronunciation scoring service
+**Description:** As a developer, I need to score pronunciation using speech-to-text comparison.
+
+**Acceptance Criteria:**
+- [ ] Create `src/lib/services/pronunciationScoring.ts`
+- [ ] Implement `scorePronunciation(audioBlob, expectedWord)` function
+- [ ] Use Web Speech API (SpeechRecognition) to transcribe audio
+- [ ] Compare transcription to expected Dutch word
+- [ ] Return score (0-100) and feedback level (excellent/good/fair/poor)
+- [ ] Handle cases where speech is not recognized
+- [ ] Typecheck passes
+
+---
+
+### US-021: Build Pronunciation Practice page
+**Description:** As a user, I want to practice pronouncing Dutch words and get feedback.
+
+**Acceptance Criteria:**
+- [ ] Create `/app/pronunciation/page.tsx`
+- [ ] Category filter to select words to practice
+- [ ] Display current word in large text
+- [ ] Show AudioRecorder component
+- [ ] After recording, display score and feedback
+- [ ] Save score to pronunciationScores table
+- [ ] "Next Word" button advances to next word
+- [ ] Typecheck passes
+- [ ] Verify pronunciation flow works in browser
+
+---
+
+### US-022: Display pronunciation score history on practice page
+**Description:** As a user, I want to see my past pronunciation attempts so I can track improvement.
+
+**Acceptance Criteria:**
+- [ ] Show last 5 attempts for current word below the recorder
+- [ ] Display: date, score, feedback level for each attempt
+- [ ] Visual indicator (color) based on score range
+- [ ] "No attempts yet" message if no history
+- [ ] Typecheck passes
+- [ ] Verify history displays correctly in browser
+
+---
+
+### Phase 6: Audio Library & Transcription
+
+---
+
+### US-023: Build Audio Library page
+**Description:** As a user, I want to see all my uploaded audio files in one place.
+
+**Acceptance Criteria:**
+- [ ] Create `/app/audio/page.tsx`
+- [ ] List all recordings from database
+- [ ] Show: title, duration, upload date, transcription status
+- [ ] Click on item navigates to detail/transcript view
+- [ ] "Upload Audio" button links to upload page
+- [ ] Empty state message when no recordings
+- [ ] Typecheck passes
+- [ ] Verify audio list displays in browser
+
+---
+
+### US-024: Create Audio Upload page with file picker
+**Description:** As a user, I want to upload audio files so I can extract vocabulary from them.
+
+**Acceptance Criteria:**
+- [ ] Create `/app/audio/upload/page.tsx`
+- [ ] File input accepting audio files (mp3, m4a, wav, aac)
+- [ ] Form fields: Title (required), Description (optional)
+- [ ] Display selected file name and duration
+- [ ] Validate file type and reasonable size limit (50MB)
+- [ ] Save file to IndexedDB as blob, create recording entry
+- [ ] Redirect to audio library on success
+- [ ] Typecheck passes
+- [ ] Verify file upload works in browser
+
+---
+
+### US-025: Implement audio transcription service
+**Description:** As a developer, I need to transcribe uploaded audio files to extract text.
+
+**Acceptance Criteria:**
+- [ ] Create `src/lib/services/transcription.ts`
+- [ ] Implement `transcribeAudio(audioBlob)` function
+- [ ] Use Web Speech API or prepare interface for Google Cloud Speech API
+- [ ] Return transcription with timestamps if available
+- [ ] Handle errors gracefully with user-friendly messages
+- [ ] Typecheck passes
+
+---
+
+### US-026: Build Transcript Viewer page
+**Description:** As a user, I want to view transcriptions of my audio files.
+
+**Acceptance Criteria:**
+- [ ] Create `/app/audio/[id]/page.tsx`
+- [ ] Display audio title and metadata at top
+- [ ] Show full transcript text
+- [ ] If segments available, show timestamped segments
+- [ ] "Extract Vocabulary" button (placeholder for US-028)
+- [ ] Back button to audio library
+- [ ] Typecheck passes
+- [ ] Verify transcript displays in browser
+
+---
+
+### US-027: Add word highlighting to transcript viewer
+**Description:** As a user, I want known words highlighted so I can see my progress in context.
+
+**Acceptance Criteria:**
+- [ ] Create `src/lib/services/wordHighlighting.ts`
+- [ ] Implement `highlightWords(text, knownWords)` returning marked-up text
+- [ ] In transcript viewer, highlight known Dutch words in green
+- [ ] Unknown words remain unstyled or slightly emphasized
+- [ ] Click on unknown word shows option to add to vocabulary
+- [ ] Typecheck passes
+- [ ] Verify highlighting works in browser
+
+---
+
+### US-028: Implement vocabulary extraction from transcripts
+**Description:** As a user, I want to extract unknown words from transcripts to learn them.
+
+**Acceptance Criteria:**
+- [ ] Add "Extract Vocabulary" button to transcript viewer
+- [ ] Identify Dutch words in transcript not in user's word list
+- [ ] Show list of extracted words with checkboxes
+- [ ] User can select which words to add
+- [ ] "Add Selected" adds words to database (needs translation - placeholder or manual entry)
+- [ ] Typecheck passes
+- [ ] Verify extraction flow works in browser
+
+---
+
+### Phase 7: Statistics & Settings
+
+---
+
+### US-029: Build Statistics dashboard page
+**Description:** As a user, I want detailed statistics so I can track my learning progress.
+
+**Acceptance Criteria:**
+- [ ] Create `/app/stats/page.tsx`
+- [ ] Display key metrics: Total Words, Words Learned, Words in Progress, Mastered Words
+- [ ] Show overall accuracy percentage from review history
+- [ ] Display current streak (consecutive days with reviews)
+- [ ] Typecheck passes
+- [ ] Verify stats display correctly in browser
+
+---
+
+### US-030: Add category breakdown to statistics
+**Description:** As a user, I want to see my progress by category.
+
+**Acceptance Criteria:**
+- [ ] Show accuracy percentage per category (Common Words, Food & Drink, etc.)
+- [ ] Visual bar or progress indicator for each category
+- [ ] Show word count per category (learned / total)
+- [ ] Typecheck passes
+- [ ] Verify category breakdown displays in browser
+
+---
+
+### US-031: Add pronunciation statistics to dashboard
+**Description:** As a user, I want to see my pronunciation performance over time.
+
+**Acceptance Criteria:**
+- [ ] Add pronunciation section to stats page
+- [ ] Show: average score, attempts count, improvement trend
+- [ ] Display score distribution (excellent/good/fair/poor counts)
+- [ ] Typecheck passes
+- [ ] Verify pronunciation stats display in browser
+
+---
+
+### US-032: Build Settings page
+**Description:** As a user, I want to configure app preferences.
+
+**Acceptance Criteria:**
+- [ ] Create `/app/settings/page.tsx`
+- [ ] Setting: Default quiz length (5/10/15/20)
+- [ ] Setting: Daily reminder toggle (placeholder - no actual notifications yet)
+- [ ] Setting: Theme (Light/Dark) with toggle
+- [ ] Save settings to localStorage or IndexedDB
+- [ ] Settings persist across page reloads
+- [ ] Typecheck passes
+- [ ] Verify settings save and load correctly in browser
+
+---
+
+### US-033: Implement dark mode theme
+**Description:** As a user, I want dark mode so I can study comfortably at night.
+
+**Acceptance Criteria:**
+- [ ] Configure Tailwind dark mode (class strategy)
+- [ ] Update layout to apply dark class based on setting
+- [ ] Ensure all components have dark mode variants
+- [ ] Smooth transition when toggling theme
+- [ ] Persist preference in settings
+- [ ] Typecheck passes
+- [ ] Verify dark mode works across all pages in browser
+
+---
+
+### Phase 8: Polish & PWA
+
+---
+
+### US-034: Add loading states and error boundaries
+**Description:** As a user, I want visual feedback during loading so I know the app is working.
+
+**Acceptance Criteria:**
+- [ ] Create reusable Loading spinner component
+- [ ] Add loading states to pages that fetch data
+- [ ] Create error boundary component for graceful error handling
+- [ ] Show user-friendly error messages with retry options
+- [ ] Typecheck passes
+- [ ] Verify loading states appear during data fetches in browser
+
+---
+
+### US-035: Implement responsive design polish
+**Description:** As a user, I want the app to look good on all screen sizes.
+
+**Acceptance Criteria:**
+- [ ] Review all pages at mobile (375px), tablet (768px), desktop (1280px) widths
+- [ ] Fix any layout issues or overflow problems
+- [ ] Ensure touch targets are at least 44px on mobile
+- [ ] Test navigation works smoothly at all sizes
+- [ ] Typecheck passes
+- [ ] Verify responsive design works in browser at all breakpoints
+
+---
+
+### US-036: Configure PWA with service worker
+**Description:** As a user, I want the app to work offline and be installable.
+
+**Acceptance Criteria:**
+- [ ] Install next-pwa package
+- [ ] Configure service worker for offline caching
+- [ ] Create manifest.json with app name, icons, theme color
+- [ ] Add appropriate meta tags for PWA
+- [ ] App is installable on mobile browsers
+- [ ] Core features work offline (learning, quiz with cached words)
+- [ ] Typecheck passes
+- [ ] Verify PWA installation works in browser
+
+---
+
+### US-037: Add app icons and splash screen
+**Description:** As a user, I want proper branding when I install the app.
+
+**Acceptance Criteria:**
+- [ ] Create app icons at required sizes (192x192, 512x512)
+- [ ] Configure icons in manifest.json
+- [ ] Set appropriate theme and background colors
+- [ ] Add apple-touch-icon for iOS
+- [ ] Typecheck passes
+- [ ] Verify icons appear correctly when installing PWA
+
+---
+
+### US-038: Final cleanup and remove React Native codebase
+**Description:** As a developer, I want to clean up the project structure after successful web conversion.
+
+**Acceptance Criteria:**
+- [ ] Verify all features work correctly in web app
+- [ ] Move web app from `web/` subdirectory to root (or restructure as preferred)
+- [ ] Remove React Native / Expo files and dependencies
+- [ ] Update README.md with new setup instructions
+- [ ] Update package.json scripts for web-only development
+- [ ] Typecheck passes
+- [ ] Verify final app runs correctly in browser
+
+---
 
 ## Non-Goals
 
-- No real-time conversation practice with AI
-- No sentence/grammar learning (vocabulary only)
-- No social features or leaderboards
-- No cloud sync or accounts (local storage only for v1)
-- No Dutch-to-English reverse mode (future enhancement)
-- No offline dictionary lookup
-- No handwriting/drawing practice
-- No video content support
-- No live speech recognition during conversations
+- **No user accounts or cloud sync in this phase** - Will be added in a future iteration
+- **No social features** - No leaderboards, sharing, or multiplayer
+- **No text-to-speech for Dutch words** - May add later with external API
+- **No gamification beyond streaks** - No badges, achievements, or XP system
+- **No spaced repetition algorithm changes** - Keep existing SM-2 implementation
+- **No new vocabulary content** - Migrate existing word lists only
+- **No mobile app maintenance** - Replacing entirely with web app
 
 ## Technical Considerations
 
-- **Framework:** React Native with TypeScript for cross-platform iOS/Android
-- **UI Library:** gluestack-ui (shadcn-inspired components for React Native)
-- **Styling:** NativeWind (Tailwind CSS for React Native) for utility classes
-- **Icons:** Lucide React Native (consistent with shadcn ecosystem)
-- **Animations:** React Native Reanimated for smooth, performant animations
-- **Database:** SQLite (expo-sqlite) for local persistent storage
-- **Navigation:** React Navigation for screen routing
-- **State Management:** Zustand for global state (lightweight, TypeScript-friendly)
-- **Notifications:** expo-notifications for push reminders
-- **Spaced Repetition:** SM-2 algorithm implementation
-- **Charts:** victory-native for statistics visualizations
-- **Testing:** Jest for unit tests, React Native Testing Library for components
-- **Audio Recording:** expo-av for recording and playback
-- **File Picking:** expo-document-picker for audio file uploads
-- **Speech Recognition:** Google Cloud Speech-to-Text API or Azure Speech Services
-- **Transcription:** OpenAI Whisper API or Google Cloud Speech-to-Text (long audio)
-- **Translation:** Google Cloud Translation API or DeepL API
-- **API Keys:** Secure storage via expo-secure-store for API credentials
+### Framework & Libraries
+- **Next.js 14+** with App Router for routing and server components
+- **Tailwind CSS** for styling (migrate from NativeWind)
+- **shadcn/ui** for accessible UI components (replace Gluestack)
+- **Dexie.js** for IndexedDB wrapper (replace SQLite)
+- **Lucide React** for icons (same as mobile)
 
-## UX Design Principles
+### Data Migration Path
+- IndexedDB schema mirrors SQLite schema for future cloud migration
+- All IDs should be UUIDs to support eventual sync
+- Timestamps stored as ISO strings for portability
 
-### Visual Design
-- **Clean, minimal interface** - Focus on content, not chrome
-- **Consistent spacing** - Use 4px/8px grid system via Tailwind
-- **Typography hierarchy** - Clear distinction between headings, body, labels
-- **Color palette** - Primary brand color + semantic colors (success/error/warning)
-- **Dark mode support** - Full dark theme using gluestack theming
+### Browser APIs
+- **MediaRecorder API** for audio recording (replaces Expo AV)
+- **Web Speech API** for pronunciation recognition
+- **IndexedDB** for persistent storage
+- **Service Worker** for offline support (PWA)
 
-### Interaction Design
-- **Haptic feedback** - Subtle vibrations on key interactions (correct/incorrect answers)
-- **Micro-animations** - Card flips, progress updates, score reveals
-- **Gesture support** - Swipe to dismiss, pull to refresh where appropriate
-- **Loading states** - Skeleton screens instead of spinners
-- **Error handling** - Inline errors with clear recovery actions
+### Component Migration
+| React Native | Web Equivalent |
+|--------------|----------------|
+| View | div |
+| Text | p, span, h1-h6 |
+| TouchableOpacity | button |
+| ScrollView | div with overflow |
+| TextInput | input |
+| FlatList | map with virtualization lib if needed |
+| Animated (Reanimated) | CSS transitions/animations or Framer Motion |
 
-### Accessibility
-- **Screen reader support** - Proper labels and announcements
-- **Touch targets** - Minimum 44x44pt for all interactive elements
-- **Color contrast** - WCAG AA compliant contrast ratios
-- **Reduced motion** - Respect system preferences
-- **Font scaling** - Support dynamic type sizes
-
-### Navigation Patterns
-- **Bottom tab navigation** - Primary sections (Home, Learn, Quiz, Audio, Stats)
-- **Stack navigation** - Drill-down screens push onto stack
-- **Modal sheets** - Settings, word details, confirmations
-- **Consistent back behavior** - Predictable navigation flow
-
-### Feedback & Motivation
-- **Immediate feedback** - Instant response to quiz answers
-- **Progress indicators** - Clear sense of completion
-- **Celebration moments** - Subtle animations for achievements
-- **Streak preservation** - Gentle reminders, not guilt-inducing
+### Potential Challenges
+- Web Speech API Dutch support varies by browser (Chrome best)
+- IndexedDB storage limits (~50MB typical, can request more)
+- Service worker caching strategy for audio blobs
