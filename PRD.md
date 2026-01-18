@@ -306,14 +306,14 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
 **Description:** As a user, I want to record my pronunciation so it can be scored.
 
 **Acceptance Criteria:**
-- [ ] Create `src/components/AudioRecorder.tsx`
-- [ ] Request microphone permission on first use
-- [ ] Record button starts recording, shows recording indicator
-- [ ] Stop button ends recording
-- [ ] Display recording duration while recording
-- [ ] Return audio blob on completion via `onRecordingComplete(blob)` prop
-- [ ] Typecheck passes
-- [ ] Verify recording works in browser (test with actual microphone)
+- [x] Create `src/components/AudioRecorder.tsx`
+- [x] Request microphone permission on first use
+- [x] Record button starts recording, shows recording indicator
+- [x] Stop button ends recording
+- [x] Display recording duration while recording
+- [x] Return audio blob on completion via `onRecordingComplete(blob)` prop
+- [x] Typecheck passes
+- [x] Verify recording works in browser (test with actual microphone)
 
 ---
 

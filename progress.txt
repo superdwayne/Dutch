@@ -376,6 +376,28 @@
   - Stop existing audio before starting new playback to prevent conflicts
 ---
 
+## Iteration 19 - US-019: Create microphone recording component
+- What was implemented:
+  - Created src/components/AudioRecorder.tsx as a client component
+  - Request microphone permission via navigator.mediaDevices.getUserMedia on first use
+  - Record button (red circle with mic icon) starts recording with animated pulsing indicator
+  - Stop button (square icon) ends recording
+  - Recording duration displayed in mm:ss format with live timer
+  - Returns audio blob on completion via onRecordingComplete(blob) prop
+  - Handles error states: NotAllowedError, NotFoundError, NotSupportedError with user-friendly messages
+  - Uses MediaRecorder API with webm/opus or mp4 fallback for browser compatibility
+  - Audio settings: echoCancellation, noiseSuppression, 44100Hz sample rate
+- Files changed:
+  - web/src/components/AudioRecorder.tsx - new microphone recording component
+- Learnings for future iterations:
+  - MediaRecorder.isTypeSupported() for checking MIME type support (webm/opus, webm, mp4)
+  - navigator.mediaDevices.getUserMedia() for microphone access
+  - DOMException.name distinguishes between NotAllowedError, NotFoundError, NotSupportedError
+  - Clean up MediaStream tracks on stop/unmount with stream.getTracks().forEach(track => track.stop())
+  - Use setInterval for duration timer, clearInterval on stop
+  - Component will be used by US-021 Pronunciation Practice page
+---
+
 ## Previous Mobile App Learnings (Reference)
 - NativeWind v4.x only supports Tailwind CSS v3 (not v4)
 - SM-2 algorithm: EF' = EF + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02))
