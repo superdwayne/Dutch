@@ -38,6 +38,10 @@ export async function getWordsByCategory(category: string): Promise<Word[]> {
   return db.words.where('category').equals(category).toArray();
 }
 
+export async function getWordByDutch(dutch: string): Promise<Word | undefined> {
+  return db.words.where('dutch').equalsIgnoreCase(dutch).first();
+}
+
 // ============ Progress Operations ============
 
 export async function getProgress(wordId: string): Promise<Progress | undefined> {

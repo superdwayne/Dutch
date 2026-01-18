@@ -5,7 +5,9 @@ import { getAllWords } from '@/lib/services/database';
 import { type Word } from '@/lib/db';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
-import { Search, Book, Filter } from 'lucide-react';
+import { Search, Book, Filter, Plus } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 import { WordDetailModal } from '@/components/WordDetailModal';
 
 // Categories available in the app
@@ -87,9 +89,17 @@ export default function WordsPage() {
   return (
     <div className="p-6 max-w-4xl mx-auto">
       {/* Header */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold mb-2">Word List</h1>
-        <p className="text-gray-600">Browse and search all vocabulary</p>
+      <div className="mb-6 flex items-start justify-between">
+        <div>
+          <h1 className="text-2xl font-bold mb-2">Word List</h1>
+          <p className="text-gray-600">Browse and search all vocabulary</p>
+        </div>
+        <Button asChild>
+          <Link href="/words/add">
+            <Plus className="h-4 w-4 mr-2" />
+            Add Word
+          </Link>
+        </Button>
       </div>
 
       {/* Search and Filter Controls */}

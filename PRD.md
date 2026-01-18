@@ -275,13 +275,13 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
 **Description:** As a user, I want to add my own vocabulary so I can learn words relevant to me.
 
 **Acceptance Criteria:**
-- [ ] Create `/app/words/add/page.tsx` or modal accessible from word list
-- [ ] Form fields: Dutch word (required), English translation (required), Category (dropdown)
-- [ ] Validate: both fields required, check for duplicate Dutch word
-- [ ] On submit, save to database with isCustom=true
-- [ ] Show success message and clear form / redirect to word list
-- [ ] Typecheck passes
-- [ ] Verify adding custom word works in browser
+- [x] Create `/app/words/add/page.tsx` or modal accessible from word list
+- [x] Form fields: Dutch word (required), English translation (required), Category (dropdown)
+- [x] Validate: both fields required, check for duplicate Dutch word
+- [x] On submit, save to database with isCustom=true
+- [x] Show success message and clear form / redirect to word list
+- [x] Typecheck passes
+- [x] Verify adding custom word works in browser
 
 ---
 
