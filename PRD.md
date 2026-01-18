@@ -137,13 +137,13 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
 **Description:** As a user, I want an animated flashcard so I can study vocabulary interactively.
 
 **Acceptance Criteria:**
-- [ ] Create `src/components/Flashcard.tsx` client component
-- [ ] Card shows Dutch word on front, English translation on back
-- [ ] Click/tap flips card with 3D rotation animation (CSS transforms)
-- [ ] Card has consistent styling (rounded corners, shadow, indigo accent)
-- [ ] Props: `dutch: string`, `english: string`, `onFlip?: () => void`
-- [ ] Typecheck passes
-- [ ] Verify flip animation works in browser
+- [x] Create `src/components/Flashcard.tsx` client component
+- [x] Card shows Dutch word on front, English translation on back
+- [x] Click/tap flips card with 3D rotation animation (CSS transforms)
+- [x] Card has consistent styling (rounded corners, shadow, indigo accent)
+- [x] Props: `dutch: string`, `english: string`, `onFlip?: () => void`
+- [x] Typecheck passes
+- [x] Verify flip animation works in browser
 
 ---
 
