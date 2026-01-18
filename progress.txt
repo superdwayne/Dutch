@@ -206,6 +206,26 @@
   - responseTimeMs is set to 0 for flashcards since we don't track response timing
 ---
 
+## Iteration 11 - US-011: Create MultipleChoiceQuiz component
+- What was implemented:
+  - Created src/components/MultipleChoiceQuiz.tsx as a client component
+  - Displays Dutch word as question with "What does this word mean?" prompt
+  - Shows 4 answer options with letter labels (A, B, C, D)
+  - Highlights correct answer in green, incorrect in red after selection
+  - Disables all options after answer is selected
+  - Props: word (with dutch/english), options (string array), onAnswer callback
+  - Shows feedback message: "Correct! 🎉" or "Incorrect. The answer is..."
+  - Created temporary test page at /app/quiz/page.tsx for verification
+- Files changed:
+  - web/src/components/MultipleChoiceQuiz.tsx - new quiz component
+  - web/src/app/quiz/page.tsx - temporary test page (will be replaced in US-013)
+- Learnings for future iterations:
+  - Options array is passed from parent - parent responsible for generating distractors
+  - Use String.fromCharCode(65 + index) for A, B, C, D labels
+  - cn() utility from shadcn/ui for conditional class merging
+  - hasAnswered state prevents multiple selections
+---
+
 ## Previous Mobile App Learnings (Reference)
 - NativeWind v4.x only supports Tailwind CSS v3 (not v4)
 - SM-2 algorithm: EF' = EF + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02))
