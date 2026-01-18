@@ -321,13 +321,13 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
 **Description:** As a developer, I need to score pronunciation using speech-to-text comparison.
 
 **Acceptance Criteria:**
-- [ ] Create `src/lib/services/pronunciationScoring.ts`
-- [ ] Implement `scorePronunciation(audioBlob, expectedWord)` function
-- [ ] Use Web Speech API (SpeechRecognition) to transcribe audio
-- [ ] Compare transcription to expected Dutch word
-- [ ] Return score (0-100) and feedback level (excellent/good/fair/poor)
-- [ ] Handle cases where speech is not recognized
-- [ ] Typecheck passes
+- [x] Create `src/lib/services/pronunciationScoring.ts`
+- [x] Implement `scorePronunciation(audioBlob, expectedWord)` function
+- [x] Use Web Speech API (SpeechRecognition) to transcribe audio
+- [x] Compare transcription to expected Dutch word
+- [x] Return score (0-100) and feedback level (excellent/good/fair/poor)
+- [x] Handle cases where speech is not recognized
+- [x] Typecheck passes
 
 ---
 

@@ -398,6 +398,31 @@
   - Component will be used by US-021 Pronunciation Practice page
 ---
 
+## Iteration 20 - US-020: Implement pronunciation scoring service
+- What was implemented:
+  - Created src/lib/services/pronunciationScoring.ts with Web Speech API integration
+  - scorePronunciation(audioBlob, expectedWord) function - returns score (0-100), feedback level, and transcription
+  - Web Speech API type declarations for browser compatibility (SpeechRecognition, SpeechRecognitionEvent, etc.)
+  - getSpeechRecognition() handles browser prefixes (webkit)
+  - isSpeechRecognitionAvailable() helper for feature detection
+  - Levenshtein distance algorithm for comparing transcription to expected word
+  - normalizeText() handles Dutch diacritics and case-insensitive comparison
+  - getScoreFeedback(score) maps score to feedback levels: 90+=excellent, 70+=good, 50+=fair, <50=poor
+  - scoreFromTranscription() helper for when transcription is done externally
+  - getFeedbackMessage() for user-friendly feedback messages
+  - Error handling for various speech recognition errors (no-speech, audio-capture, not-allowed, network)
+- Files changed:
+  - web/src/lib/services/pronunciationScoring.ts - new pronunciation scoring service
+- Learnings for future iterations:
+  - Web Speech API types not included in lib.dom.d.ts - need to declare manually
+  - SpeechRecognition has browser prefix (webkitSpeechRecognition in Chrome/Safari)
+  - Web Speech API requires live microphone input - cannot transcribe audio blobs directly
+  - For audio blob transcription, would need server-side API like Google Cloud Speech
+  - Dutch language code for SpeechRecognition: 'nl-NL'
+  - Levenshtein distance normalized by max length gives similarity percentage
+  - NFD normalization + diacritical mark removal handles Dutch characters
+---
+
 ## Previous Mobile App Learnings (Reference)
 - NativeWind v4.x only supports Tailwind CSS v3 (not v4)
 - SM-2 algorithm: EF' = EF + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02))
