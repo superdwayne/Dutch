@@ -214,13 +214,13 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
 **Description:** As a user, I want to choose quiz modes and configure quiz length.
 
 **Acceptance Criteria:**
-- [ ] Create `/app/quiz/page.tsx`
-- [ ] Mode selection: Multiple Choice or Type Answer
-- [ ] Quiz length selector: 5, 10, 15, 20 questions
-- [ ] "Start Quiz" button begins quiz session
-- [ ] Store selected mode and show appropriate component
-- [ ] Typecheck passes
-- [ ] Verify mode selection works in browser
+- [x] Create `/app/quiz/page.tsx`
+- [x] Mode selection: Multiple Choice or Type Answer
+- [x] Quiz length selector: 5, 10, 15, 20 questions
+- [x] "Start Quiz" button begins quiz session
+- [x] Store selected mode and show appropriate component
+- [x] Typecheck passes
+- [x] Verify mode selection works in browser
 
 ---
 

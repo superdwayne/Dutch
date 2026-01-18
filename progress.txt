@@ -247,6 +247,25 @@
   - Build command verifies both typecheck and component rendering work
 ---
 
+## Iteration 13 - US-013: Build Quiz page with mode selection
+- What was implemented:
+  - Created /app/quiz/page.tsx with full quiz setup and playing states
+  - Mode selection: Multiple Choice or Type Answer with clickable cards
+  - Quiz length selector: 5, 10, 15, 20 questions as toggle buttons
+  - "Start Quiz" button that shuffles words and begins quiz session
+  - Progress indicator showing "Question X of Y" with animated progress bar
+  - Renders appropriate quiz component (MultipleChoiceQuiz or TypeAnswerQuiz) based on mode
+  - Auto-advances to next question after 1 second delay
+  - Helper functions: shuffleArray for randomization, generateOptions for distractors
+- Files changed:
+  - web/src/app/quiz/page.tsx - complete rewrite from test page to full quiz page
+- Learnings for future iterations:
+  - Use `key={currentIndex}` on quiz components to force re-render on question change
+  - Generate distractor options by filtering out correct answer and shuffling
+  - Card components from shadcn/ui make nice clickable selection cards
+  - Quiz state machine: 'setup' | 'playing' covers basic flow (US-014 will add 'completed')
+---
+
 ## Previous Mobile App Learnings (Reference)
 - NativeWind v4.x only supports Tailwind CSS v3 (not v4)
 - SM-2 algorithm: EF' = EF + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02))
