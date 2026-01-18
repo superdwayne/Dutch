@@ -293,12 +293,12 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
 **Description:** As a developer, I need audio playback capabilities for pronunciation features.
 
 **Acceptance Criteria:**
-- [ ] Create `src/lib/services/audio.ts`
-- [ ] Implement `playAudio(url: string)` function
-- [ ] Implement `stopAudio()` function
-- [ ] Handle audio loading states and errors
-- [ ] Support both blob URLs and remote URLs
-- [ ] Typecheck passes
+- [x] Create `src/lib/services/audio.ts`
+- [x] Implement `playAudio(url: string)` function
+- [x] Implement `stopAudio()` function
+- [x] Handle audio loading states and errors
+- [x] Support both blob URLs and remote URLs
+- [x] Typecheck passes
 
 ---
 

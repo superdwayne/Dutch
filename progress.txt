@@ -355,6 +355,27 @@
   - Native HTML select element works fine for simple dropdowns (no shadcn/ui Select needed)
 ---
 
+## Iteration 18 - US-018: Create audio playback service using Web Audio API
+- What was implemented:
+  - Created src/lib/services/audio.ts with audio playback capabilities
+  - playAudio(url: string) - loads and plays audio from URL, returns Promise
+  - stopAudio() - stops current audio and resets state
+  - pauseAudio() and resumeAudio() - pause/resume controls
+  - Handles loading states via isLoading() and getAudioState()
+  - Handles errors with human-readable messages via getAudioErrorMessage()
+  - Supports both blob URLs (for recorded audio) and remote URLs
+  - Additional utility functions: getCurrentTime, getDuration, seekTo, setVolume
+  - Event callback system: setAudioCallbacks for onPlay, onPause, onEnd, onError, onLoading
+- Files changed:
+  - web/src/lib/services/audio.ts - new audio playback service
+- Learnings for future iterations:
+  - HTMLAudioElement is simpler than Web Audio API for basic playback
+  - Use 'canplay' event to know when audio is ready to play
+  - MediaError.code maps to MEDIA_ERR_ABORTED, MEDIA_ERR_NETWORK, MEDIA_ERR_DECODE, MEDIA_ERR_SRC_NOT_SUPPORTED
+  - Module-level state allows singleton audio playback (prevents overlapping)
+  - Stop existing audio before starting new playback to prevent conflicts
+---
+
 ## Previous Mobile App Learnings (Reference)
 - NativeWind v4.x only supports Tailwind CSS v3 (not v4)
 - SM-2 algorithm: EF' = EF + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02))
