@@ -123,13 +123,13 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
 **Description:** As a user, I want a dashboard showing my learning status so I know what to do next.
 
 **Acceptance Criteria:**
-- [ ] Create `/app/page.tsx` (home route)
-- [ ] Display welcome message with current date
-- [ ] Show stats cards: Words Learned, Words Due for Review, Current Streak, Overall Accuracy
-- [ ] Quick action buttons: Start Learning, Take Quiz, Browse Words
-- [ ] Fetch real data from IndexedDB via services
-- [ ] Typecheck passes
-- [ ] Verify changes work in browser
+- [x] Create `/app/page.tsx` (home route)
+- [x] Display welcome message with current date
+- [x] Show stats cards: Words Learned, Words Due for Review, Current Streak, Overall Accuracy
+- [x] Quick action buttons: Start Learning, Take Quiz, Browse Words
+- [x] Fetch real data from IndexedDB via services
+- [x] Typecheck passes
+- [x] Verify changes work in browser
 
 ---
 
