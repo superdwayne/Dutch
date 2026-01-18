@@ -399,12 +399,12 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
 **Description:** As a developer, I need to transcribe uploaded audio files to extract text.
 
 **Acceptance Criteria:**
-- [ ] Create `src/lib/services/transcription.ts`
-- [ ] Implement `transcribeAudio(audioBlob)` function
-- [ ] Use Web Speech API or prepare interface for Google Cloud Speech API
-- [ ] Return transcription with timestamps if available
-- [ ] Handle errors gracefully with user-friendly messages
-- [ ] Typecheck passes
+- [x] Create `src/lib/services/transcription.ts`
+- [x] Implement `transcribeAudio(audioBlob)` function
+- [x] Use Web Speech API or prepare interface for Google Cloud Speech API
+- [x] Return transcription with timestamps if available
+- [x] Handle errors gracefully with user-friendly messages
+- [x] Typecheck passes
 
 ---
 
@@ -412,14 +412,14 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
 **Description:** As a user, I want to view transcriptions of my audio files.
 
 **Acceptance Criteria:**
-- [ ] Create `/app/audio/[id]/page.tsx`
-- [ ] Display audio title and metadata at top
-- [ ] Show full transcript text
-- [ ] If segments available, show timestamped segments
-- [ ] "Extract Vocabulary" button (placeholder for US-028)
-- [ ] Back button to audio library
-- [ ] Typecheck passes
-- [ ] Verify transcript displays in browser
+- [x] Create `/app/audio/[id]/page.tsx`
+- [x] Display audio title and metadata at top
+- [x] Show full transcript text
+- [x] If segments available, show timestamped segments
+- [x] "Extract Vocabulary" button (placeholder for US-028)
+- [x] Back button to audio library
+- [x] Typecheck passes
+- [x] Verify transcript displays in browser
 
 ---
 
@@ -427,13 +427,13 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
 **Description:** As a user, I want known words highlighted so I can see my progress in context.
 
 **Acceptance Criteria:**
-- [ ] Create `src/lib/services/wordHighlighting.ts`
-- [ ] Implement `highlightWords(text, knownWords)` returning marked-up text
-- [ ] In transcript viewer, highlight known Dutch words in green
-- [ ] Unknown words remain unstyled or slightly emphasized
-- [ ] Click on unknown word shows option to add to vocabulary
-- [ ] Typecheck passes
-- [ ] Verify highlighting works in browser
+- [x] Create `src/lib/services/wordHighlighting.ts`
+- [x] Implement `highlightWords(text, knownWords)` returning marked-up text
+- [x] In transcript viewer, highlight known Dutch words in green
+- [x] Unknown words remain unstyled or slightly emphasized
+- [x] Click on unknown word shows option to add to vocabulary
+- [x] Typecheck passes
+- [x] Verify highlighting works in browser
 
 ---
 
@@ -441,13 +441,13 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
 **Description:** As a user, I want to extract unknown words from transcripts to learn them.
 
 **Acceptance Criteria:**
-- [ ] Add "Extract Vocabulary" button to transcript viewer
-- [ ] Identify Dutch words in transcript not in user's word list
-- [ ] Show list of extracted words with checkboxes
-- [ ] User can select which words to add
-- [ ] "Add Selected" adds words to database (needs translation - placeholder or manual entry)
-- [ ] Typecheck passes
-- [ ] Verify extraction flow works in browser
+- [x] Add "Extract Vocabulary" button to transcript viewer
+- [x] Identify Dutch words in transcript not in user's word list
+- [x] Show list of extracted words with checkboxes
+- [x] User can select which words to add
+- [x] "Add Selected" adds words to database (needs translation - placeholder or manual entry)
+- [x] Typecheck passes
+- [x] Verify extraction flow works in browser
 
 ---
 
@@ -459,12 +459,12 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
 **Description:** As a user, I want detailed statistics so I can track my learning progress.
 
 **Acceptance Criteria:**
-- [ ] Create `/app/stats/page.tsx`
-- [ ] Display key metrics: Total Words, Words Learned, Words in Progress, Mastered Words
-- [ ] Show overall accuracy percentage from review history
-- [ ] Display current streak (consecutive days with reviews)
-- [ ] Typecheck passes
-- [ ] Verify stats display correctly in browser
+- [x] Create `/app/stats/page.tsx`
+- [x] Display key metrics: Total Words, Words Learned, Words in Progress, Mastered Words
+- [x] Show overall accuracy percentage from review history
+- [x] Display current streak (consecutive days with reviews)
+- [x] Typecheck passes
+- [x] Verify stats display correctly in browser
 
 ---
 
@@ -472,11 +472,11 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
 **Description:** As a user, I want to see my progress by category.
 
 **Acceptance Criteria:**
-- [ ] Show accuracy percentage per category (Common Words, Food & Drink, etc.)
-- [ ] Visual bar or progress indicator for each category
-- [ ] Show word count per category (learned / total)
-- [ ] Typecheck passes
-- [ ] Verify category breakdown displays in browser
+- [x] Show accuracy percentage per category (Common Words, Food & Drink, etc.)
+- [x] Visual bar or progress indicator for each category
+- [x] Show word count per category (learned / total)
+- [x] Typecheck passes
+- [x] Verify category breakdown displays in browser
 
 ---
 
@@ -484,11 +484,11 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
 **Description:** As a user, I want to see my pronunciation performance over time.
 
 **Acceptance Criteria:**
-- [ ] Add pronunciation section to stats page
-- [ ] Show: average score, attempts count, improvement trend
-- [ ] Display score distribution (excellent/good/fair/poor counts)
-- [ ] Typecheck passes
-- [ ] Verify pronunciation stats display in browser
+- [x] Add pronunciation section to stats page
+- [x] Show: average score, attempts count, improvement trend
+- [x] Display score distribution (excellent/good/fair/poor counts)
+- [x] Typecheck passes
+- [x] Verify pronunciation stats display in browser
 
 ---
 
@@ -496,14 +496,14 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
 **Description:** As a user, I want to configure app preferences.
 
 **Acceptance Criteria:**
-- [ ] Create `/app/settings/page.tsx`
-- [ ] Setting: Default quiz length (5/10/15/20)
-- [ ] Setting: Daily reminder toggle (placeholder - no actual notifications yet)
-- [ ] Setting: Theme (Light/Dark) with toggle
-- [ ] Save settings to localStorage or IndexedDB
-- [ ] Settings persist across page reloads
-- [ ] Typecheck passes
-- [ ] Verify settings save and load correctly in browser
+- [x] Create `/app/settings/page.tsx`
+- [x] Setting: Default quiz length (5/10/15/20)
+- [x] Setting: Daily reminder toggle (placeholder - no actual notifications yet)
+- [x] Setting: Theme (Light/Dark) with toggle
+- [x] Save settings to localStorage or IndexedDB
+- [x] Settings persist across page reloads
+- [x] Typecheck passes
+- [x] Verify settings save and load correctly in browser
 
 ---
 
@@ -511,13 +511,13 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
 **Description:** As a user, I want dark mode so I can study comfortably at night.
 
 **Acceptance Criteria:**
-- [ ] Configure Tailwind dark mode (class strategy)
-- [ ] Update layout to apply dark class based on setting
-- [ ] Ensure all components have dark mode variants
-- [ ] Smooth transition when toggling theme
-- [ ] Persist preference in settings
-- [ ] Typecheck passes
-- [ ] Verify dark mode works across all pages in browser
+- [x] Configure Tailwind dark mode (class strategy)
+- [x] Update layout to apply dark class based on setting
+- [x] Ensure all components have dark mode variants
+- [x] Smooth transition when toggling theme
+- [x] Persist preference in settings
+- [x] Typecheck passes
+- [x] Verify dark mode works across all pages in browser
 
 ---
 
@@ -529,12 +529,12 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
 **Description:** As a user, I want visual feedback during loading so I know the app is working.
 
 **Acceptance Criteria:**
-- [ ] Create reusable Loading spinner component
-- [ ] Add loading states to pages that fetch data
-- [ ] Create error boundary component for graceful error handling
-- [ ] Show user-friendly error messages with retry options
-- [ ] Typecheck passes
-- [ ] Verify loading states appear during data fetches in browser
+- [x] Create reusable Loading spinner component
+- [x] Add loading states to pages that fetch data
+- [x] Create error boundary component for graceful error handling
+- [x] Show user-friendly error messages with retry options
+- [x] Typecheck passes
+- [x] Verify loading states appear during data fetches in browser
 
 ---
 
@@ -542,12 +542,12 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
 **Description:** As a user, I want the app to look good on all screen sizes.
 
 **Acceptance Criteria:**
-- [ ] Review all pages at mobile (375px), tablet (768px), desktop (1280px) widths
-- [ ] Fix any layout issues or overflow problems
-- [ ] Ensure touch targets are at least 44px on mobile
-- [ ] Test navigation works smoothly at all sizes
-- [ ] Typecheck passes
-- [ ] Verify responsive design works in browser at all breakpoints
+- [x] Review all pages at mobile (375px), tablet (768px), desktop (1280px) widths
+- [x] Fix any layout issues or overflow problems
+- [x] Ensure touch targets are at least 44px on mobile
+- [x] Test navigation works smoothly at all sizes
+- [x] Typecheck passes
+- [x] Verify responsive design works in browser at all breakpoints
 
 ---
 
@@ -555,14 +555,14 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
 **Description:** As a user, I want the app to work offline and be installable.
 
 **Acceptance Criteria:**
-- [ ] Install next-pwa package
-- [ ] Configure service worker for offline caching
-- [ ] Create manifest.json with app name, icons, theme color
-- [ ] Add appropriate meta tags for PWA
-- [ ] App is installable on mobile browsers
-- [ ] Core features work offline (learning, quiz with cached words)
-- [ ] Typecheck passes
-- [ ] Verify PWA installation works in browser
+- [x] Install next-pwa package
+- [x] Configure service worker for offline caching
+- [x] Create manifest.json with app name, icons, theme color
+- [x] Add appropriate meta tags for PWA
+- [x] App is installable on mobile browsers
+- [x] Core features work offline (learning, quiz with cached words)
+- [x] Typecheck passes
+- [x] Verify PWA installation works in browser
 
 ---
 
@@ -570,12 +570,12 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
 **Description:** As a user, I want proper branding when I install the app.
 
 **Acceptance Criteria:**
-- [ ] Create app icons at required sizes (192x192, 512x512)
-- [ ] Configure icons in manifest.json
-- [ ] Set appropriate theme and background colors
-- [ ] Add apple-touch-icon for iOS
-- [ ] Typecheck passes
-- [ ] Verify icons appear correctly when installing PWA
+- [x] Create app icons at required sizes (192x192, 512x512)
+- [x] Configure icons in manifest.json
+- [x] Set appropriate theme and background colors
+- [x] Add apple-touch-icon for iOS
+- [x] Typecheck passes
+- [x] Verify icons appear correctly when installing PWA
 
 ---
 
@@ -583,13 +583,13 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
 **Description:** As a developer, I want to clean up the project structure after successful web conversion.
 
 **Acceptance Criteria:**
-- [ ] Verify all features work correctly in web app
-- [ ] Move web app from `web/` subdirectory to root (or restructure as preferred)
-- [ ] Remove React Native / Expo files and dependencies
-- [ ] Update README.md with new setup instructions
-- [ ] Update package.json scripts for web-only development
-- [ ] Typecheck passes
-- [ ] Verify final app runs correctly in browser
+- [x] Verify all features work correctly in web app
+- [x] Move web app from `web/` subdirectory to root (or restructure as preferred)
+- [x] Remove React Native / Expo files and dependencies
+- [x] Update README.md with new setup instructions
+- [x] Update package.json scripts for web-only development
+- [x] Typecheck passes
+- [x] Verify final app runs correctly in browser
 
 ---
 

@@ -2,6 +2,9 @@
 
 import { useState, FormEvent, KeyboardEvent } from 'react';
 import { cn } from '@/lib/utils';
+import { SpeakButton } from './SpeakButton';
+import { Button } from './ui/button';
+import { Input } from './ui/input';
 
 interface TypeAnswerQuizProps {
   word: {
@@ -44,15 +47,18 @@ export function TypeAnswerQuiz({ word, onAnswer }: TypeAnswerQuizProps) {
   return (
     <div className="w-full max-w-lg mx-auto">
       <div className="mb-8 text-center">
-        <p className="text-sm text-gray-500 mb-2">
+        <p className="text-sm text-muted-foreground mb-2">
           Type the English translation
         </p>
-        <h2 className="text-3xl font-bold text-gray-900">{word.dutch}</h2>
+        <div className="flex items-center justify-center gap-3">
+          <h2 className="text-3xl font-bold">{word.dutch}</h2>
+          <SpeakButton text={word.dutch} size="icon" variant="ghost" />
+        </div>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <input
+          <Input
             type="text"
             value={userAnswer}
             onChange={(e) => setUserAnswer(e.target.value)}
@@ -61,43 +67,35 @@ export function TypeAnswerQuiz({ word, onAnswer }: TypeAnswerQuizProps) {
             placeholder="Type your answer..."
             autoFocus
             className={cn(
-              'w-full p-4 text-lg rounded-lg border-2 transition-all duration-200',
-              'focus:outline-none focus:ring-2 focus:ring-offset-2',
-              hasAnswered
-                ? isCorrect
-                  ? 'border-green-500 bg-green-50 text-green-800 focus:ring-green-500'
-                  : 'border-red-500 bg-red-50 text-red-800 focus:ring-red-500'
-                : 'border-gray-200 bg-white focus:border-primary focus:ring-primary'
+              'h-14 text-lg',
+              hasAnswered && isCorrect && 'border-green-500 bg-green-50 dark:bg-green-950 text-green-800 dark:text-green-200',
+              hasAnswered && !isCorrect && 'border-red-500 bg-red-50 dark:bg-red-950 text-red-800 dark:text-red-200'
             )}
           />
         </div>
 
         {!hasAnswered && (
-          <button
+          <Button
             type="submit"
             disabled={!userAnswer.trim()}
-            className={cn(
-              'w-full p-4 rounded-lg font-semibold text-white transition-all duration-200',
-              userAnswer.trim()
-                ? 'bg-primary hover:bg-primary/90 cursor-pointer'
-                : 'bg-gray-300 cursor-not-allowed'
-            )}
+            size="lg"
+            className="w-full h-14 text-base"
           >
             Submit
-          </button>
+          </Button>
         )}
       </form>
 
       {hasAnswered && (
         <div className="mt-6 text-center">
           {isCorrect ? (
-            <p className="text-green-600 font-semibold">Correct! 🎉</p>
+            <p className="text-green-600 dark:text-green-400 font-semibold">Correct! 🎉</p>
           ) : (
             <div>
-              <p className="text-red-600 font-semibold mb-2">Incorrect</p>
-              <p className="text-gray-600">
+              <p className="text-red-600 dark:text-red-400 font-semibold mb-2">Incorrect</p>
+              <p className="text-muted-foreground">
                 The correct answer is:{' '}
-                <span className="font-semibold text-gray-900">
+                <span className="font-semibold text-foreground">
                   {word.english}
                 </span>
               </p>

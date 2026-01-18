@@ -1,36 +1,111 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Dutch Learning App - Web Version
+
+A modern web application for learning Dutch vocabulary through flashcards, quizzes, and pronunciation practice.
+
+## Features
+
+- 📚 **Flashcard Learning** - Spaced repetition (SM-2) for optimal memory retention
+- 🧠 **Quizzes** - Multiple choice and type-answer modes
+- 🎤 **Pronunciation Practice** - Record and score your pronunciation using Web Speech API
+- 🎧 **Audio Library** - Upload audio files, view transcripts, extract vocabulary
+- 📊 **Statistics** - Track progress by category, accuracy, and streaks
+- 🌙 **Dark Mode** - Eye-friendly theme for night learning
+- 📱 **PWA** - Install as an app on mobile devices
+
+## Tech Stack
+
+- **Framework**: Next.js 16 (App Router)
+- **UI**: React 19, Tailwind CSS v4, shadcn/ui
+- **Database**: IndexedDB via Dexie.js
+- **Icons**: Lucide React
+- **Speech**: Web Speech API
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 18+
+- npm or yarn
+
+### Installation
+
+```bash
+cd web
+npm install
+```
+
+### Development
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Production Build
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm start
+```
 
-## Learn More
+## Project Structure
 
-To learn more about Next.js, take a look at the following resources:
+```
+web/
+├── src/
+│   ├── app/                 # Next.js App Router pages
+│   │   ├── page.tsx         # Home dashboard
+│   │   ├── learn/           # Flashcard learning
+│   │   ├── quiz/            # Quiz modes
+│   │   ├── words/           # Word list & management
+│   │   ├── audio/           # Audio library
+│   │   ├── pronunciation/   # Pronunciation practice
+│   │   ├── stats/           # Statistics dashboard
+│   │   └── settings/        # App settings
+│   ├── components/          # React components
+│   │   ├── ui/              # shadcn/ui components
+│   │   └── navigation/      # App shell & nav
+│   └── lib/
+│       ├── db.ts            # IndexedDB schema
+│       ├── data/            # Seed vocabulary
+│       └── services/        # Business logic
+├── public/
+│   ├── manifest.json        # PWA manifest
+│   └── icons/               # App icons
+└── package.json
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Database Schema
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+All data is stored locally in IndexedDB:
 
-## Deploy on Vercel
+- **words** - Vocabulary (Dutch, English, category)
+- **progress** - Learning progress per word (SM-2 data)
+- **reviewHistory** - Review session history
+- **quizHistory** - Quiz results
+- **pronunciationScores** - Pronunciation attempt scores
+- **recordings** - Uploaded audio files
+- **transcripts** - Audio transcriptions
+- **settings** - User preferences
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Vocabulary Categories
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The app includes 150 starter words across 5 categories:
+
+- Common Words (50)
+- Food & Drink (30)
+- Travel (30)
+- Numbers (20)
+- Greetings & Phrases (20)
+
+## Browser Support
+
+- Chrome 90+ (recommended for best Speech API support)
+- Firefox 88+
+- Safari 14+
+- Edge 90+
+
+## License
+
+Private project for language learning.
