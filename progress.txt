@@ -423,6 +423,48 @@
   - NFD normalization + diacritical mark removal handles Dutch characters
 ---
 
+## Iteration 21 - US-021: Build Pronunciation Practice page
+- What was implemented:
+  - Created /app/pronunciation/page.tsx with full pronunciation practice flow
+  - Category filter with pill buttons: All, Common Words, Food & Drink, Travel, Numbers, Greetings & Phrases
+  - Current word display with large Dutch word and English translation
+  - Integrated AudioRecorder component for microphone recording
+  - Web Speech API integration for real-time speech recognition (nl-NL locale)
+  - Score display with percentage (0-100%) and feedback level (excellent/good/fair/poor)
+  - Color-coded feedback: green=excellent, blue=good, amber=fair, red=poor
+  - Recent attempts section showing last 5 pronunciation attempts for current word
+  - "Next Word" button to cycle through words in selected category
+  - Added addPronunciationScore() and getPronunciationScoresForWord() to database service
+  - Graceful error handling for browsers without speech recognition
+- Files changed:
+  - web/src/app/pronunciation/page.tsx - new Pronunciation Practice page
+  - web/src/lib/services/database.ts - added pronunciation score database functions
+  - PRD.md - marked US-021 complete
+- Learnings for future iterations:
+  - Web Speech API requires live microphone input - it doesn't work with audio blobs directly
+  - Start recognition.start() after recording stops to capture next spoken input
+  - Use recognitionRef to track and stop recognition with timeout
+  - scoreFromTranscription() helper useful when transcription is handled externally
+  - Category filter resets currentIndex when changed to prevent out-of-bounds
+  - History sorted by createdAt descending shows most recent first
+---
+
+## Iteration 22 - US-022: Display pronunciation score history on practice page
+- What was implemented:
+  - US-022 functionality was already implemented as part of US-021
+  - History section at bottom of pronunciation page shows last 5 attempts
+  - Each attempt displays: date (formatted as "Jan 18"), score (percentage), feedback level
+  - Color-coded visual indicator: green=excellent, blue=good, amber=fair, red=poor
+  - "No attempts yet for this word" message when no history exists
+  - History refreshes automatically after each new pronunciation attempt
+- Files changed:
+  - No changes needed - functionality already existed in web/src/app/pronunciation/page.tsx
+- Learnings for future iterations:
+  - Sometimes features are implemented ahead of their designated user story
+  - Always verify existing functionality before implementing
+  - The feedbackBgColors map provides consistent color coding: excellent=green-500, good=blue-500, fair=amber-500, poor=red-500
+---
+
 ## Previous Mobile App Learnings (Reference)
 - NativeWind v4.x only supports Tailwind CSS v3 (not v4)
 - SM-2 algorithm: EF' = EF + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02))

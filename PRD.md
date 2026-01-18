@@ -351,12 +351,12 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
 **Description:** As a user, I want to see my past pronunciation attempts so I can track improvement.
 
 **Acceptance Criteria:**
-- [ ] Show last 5 attempts for current word below the recorder
-- [ ] Display: date, score, feedback level for each attempt
-- [ ] Visual indicator (color) based on score range
-- [ ] "No attempts yet" message if no history
-- [ ] Typecheck passes
-- [ ] Verify history displays correctly in browser
+- [x] Show last 5 attempts for current word below the recorder
+- [x] Display: date, score, feedback level for each attempt
+- [x] Visual indicator (color) based on score range
+- [x] "No attempts yet" message if no history
+- [x] Typecheck passes
+- [x] Verify history displays correctly in browser
 
 ---
 
