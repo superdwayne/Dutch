@@ -383,15 +383,15 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
 **Description:** As a user, I want to upload audio files so I can extract vocabulary from them.
 
 **Acceptance Criteria:**
-- [ ] Create `/app/audio/upload/page.tsx`
-- [ ] File input accepting audio files (mp3, m4a, wav, aac)
-- [ ] Form fields: Title (required), Description (optional)
-- [ ] Display selected file name and duration
-- [ ] Validate file type and reasonable size limit (50MB)
-- [ ] Save file to IndexedDB as blob, create recording entry
-- [ ] Redirect to audio library on success
-- [ ] Typecheck passes
-- [ ] Verify file upload works in browser
+- [x] Create `/app/audio/upload/page.tsx`
+- [x] File input accepting audio files (mp3, m4a, wav, aac)
+- [x] Form fields: Title (required), Description (optional)
+- [x] Display selected file name and duration
+- [x] Validate file type and reasonable size limit (50MB)
+- [x] Save file to IndexedDB as blob, create recording entry
+- [x] Redirect to audio library on success
+- [x] Typecheck passes
+- [x] Verify file upload works in browser
 
 ---
 

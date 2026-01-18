@@ -465,6 +465,49 @@
   - The feedbackBgColors map provides consistent color coding: excellent=green-500, good=blue-500, fair=amber-500, poor=red-500
 ---
 
+## Iteration 23 - US-023: Build Audio Library page
+- What was implemented:
+  - Created /app/audio/page.tsx for listing all uploaded audio files
+  - Displays recordings with: title, description, duration (mm:ss format), upload date, transcription status
+  - Each recording links to /audio/[id] for detail/transcript view
+  - "Upload Audio" button links to /audio/upload page
+  - Empty state with helpful message when no recordings exist
+  - Added recording and transcript CRUD functions to database service:
+    - getAllRecordings(), getRecordingById(), addRecording(), deleteRecording()
+    - getTranscriptForRecording(), addTranscript()
+  - Transcription status badge: green "Transcribed" or gray "Not Transcribed"
+- Files changed:
+  - web/src/app/audio/page.tsx - new Audio Library page
+  - web/src/lib/services/database.ts - added recording and transcript service functions
+- Learnings for future iterations:
+  - Recording type can be 'pronunciation' or 'upload' - library page shows uploads
+  - Duration stored as durationMs in database, format as mm:ss for display
+  - Use Promise.all to fetch transcript status for each recording in parallel
+  - Sort recordings by createdAt descending for newest first
+  - Next.js Link wrapping Card gives whole card click behavior
+---
+
+## Iteration 24 - US-024: Create Audio Upload page with file picker
+- What was implemented:
+  - Created /app/audio/upload/page.tsx for uploading audio files
+  - File input with drag-and-drop style area accepting audio files (mp3, m4a, wav, aac, ogg, webm)
+  - Form fields: Title (required, auto-filled from filename), Description (optional textarea)
+  - Displays selected file info: name, size, duration (mm:ss format)
+  - File validation: type checking against accepted MIME types, 50MB size limit
+  - Saves file blob directly to IndexedDB via addRecording service function
+  - Success screen with redirect to audio library after 1.5 seconds
+  - Error handling with user-friendly messages
+- Files changed:
+  - web/src/app/audio/upload/page.tsx - new Audio Upload page
+- Learnings for future iterations:
+  - Audio duration can be read via HTMLAudioElement loadedmetadata event
+  - File size validation: 50MB = 50 * 1024 * 1024 bytes
+  - Use Audio API with blob URL to get duration: new Audio().src = URL.createObjectURL(file)
+  - Remember to revoke blob URLs after use: URL.revokeObjectURL(audio.src)
+  - Auto-fill title from filename: file.name.replace(/\.[^/.]+$/, '')
+  - Recording type 'upload' distinguishes from 'pronunciation' recordings
+---
+
 ## Previous Mobile App Learnings (Reference)
 - NativeWind v4.x only supports Tailwind CSS v3 (not v4)
 - SM-2 algorithm: EF' = EF + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02))
