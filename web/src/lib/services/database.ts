@@ -1,4 +1,4 @@
-import { db, type Word, type Progress, type ReviewHistory, type Settings } from '../db';
+import { db, type Word, type Progress, type ReviewHistory, type Settings, type QuizHistory } from '../db';
 
 // Generate UUID for new records
 function generateId(): string {
@@ -112,4 +112,18 @@ export async function updateSettings(
     };
     await db.settings.add(newSettings);
   }
+}
+
+// ============ Quiz History Operations ============
+
+export async function addQuizHistory(
+  entry: Omit<QuizHistory, 'id'>
+): Promise<string> {
+  const id = generateId();
+  const newEntry: QuizHistory = {
+    ...entry,
+    id,
+  };
+  await db.quizHistory.add(newEntry);
+  return id;
 }

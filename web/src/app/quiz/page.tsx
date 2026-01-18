@@ -1,17 +1,18 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
 import { MultipleChoiceQuiz } from '@/components/MultipleChoiceQuiz';
 import { TypeAnswerQuiz } from '@/components/TypeAnswerQuiz';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { getAllWords } from '@/lib/services/database';
+import { getAllWords, addQuizHistory } from '@/lib/services/database';
 import { type Word } from '@/lib/db';
-import { ListChecks, Keyboard, Play } from 'lucide-react';
+import { ListChecks, Keyboard, Play, Trophy, Home, RotateCcw, CheckCircle, XCircle, Clock } from 'lucide-react';
 
 type QuizMode = 'multiple-choice' | 'type-answer';
 type QuizLength = 5 | 10 | 15 | 20;
-type QuizState = 'setup' | 'playing';
+type QuizState = 'setup' | 'playing' | 'completed';
 
 // Shuffle array utility
 function shuffleArray<T>(array: T[]): T[] {
@@ -37,6 +38,16 @@ function generateOptions(correctWord: Word, allWords: Word[]): string[] {
   return options;
 }
 
+// Format time duration
+function formatTime(seconds: number): string {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  if (mins === 0) {
+    return `${secs}s`;
+  }
+  return `${mins}m ${secs}s`;
+}
+
 export default function QuizPage() {
   const [quizState, setQuizState] = useState<QuizState>('setup');
   const [selectedMode, setSelectedMode] = useState<QuizMode>('multiple-choice');
@@ -46,6 +57,10 @@ export default function QuizPage() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [currentOptions, setCurrentOptions] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [score, setScore] = useState(0);
+  const [startTime, setStartTime] = useState<number>(0);
+  const [timeTaken, setTimeTaken] = useState<number>(0);
+  const hasSavedResult = useRef(false);
 
   // Load all words on mount
   useEffect(() => {
@@ -65,6 +80,19 @@ export default function QuizPage() {
     }
   }, [quizState, currentIndex, quizWords, allWords, selectedMode]);
 
+  // Save quiz result when completed
+  useEffect(() => {
+    if (quizState === 'completed' && !hasSavedResult.current) {
+      hasSavedResult.current = true;
+      addQuizHistory({
+        score,
+        totalQuestions: quizWords.length,
+        mode: selectedMode,
+        completedAt: new Date().toISOString(),
+      });
+    }
+  }, [quizState, score, quizWords.length, selectedMode]);
+
   const startQuiz = () => {
     if (allWords.length === 0) return;
 
@@ -73,23 +101,34 @@ export default function QuizPage() {
     const selected = shuffled.slice(0, Math.min(selectedLength, shuffled.length));
     setQuizWords(selected);
     setCurrentIndex(0);
+    setScore(0);
+    setStartTime(Date.now());
+    hasSavedResult.current = false;
     setQuizState('playing');
   };
 
   const handleAnswer = (correct: boolean) => {
-    // Just track the answer - full scoring will be implemented in US-014
-    console.log(`Answer ${currentIndex + 1}: ${correct ? 'correct' : 'incorrect'}`);
+    // Track the score
+    if (correct) {
+      setScore(prev => prev + 1);
+    }
 
     // Move to next question after a short delay
     setTimeout(() => {
       if (currentIndex < quizWords.length - 1) {
         setCurrentIndex(prev => prev + 1);
       } else {
-        // Quiz complete - for now, return to setup
-        // Full completion flow will be in US-014
-        setQuizState('setup');
+        // Quiz complete - calculate time and show results
+        const endTime = Date.now();
+        const seconds = Math.round((endTime - startTime) / 1000);
+        setTimeTaken(seconds);
+        setQuizState('completed');
       }
     }, 1000);
+  };
+
+  const tryAgain = () => {
+    startQuiz();
   };
 
   const lengthOptions: QuizLength[] = [5, 10, 15, 20];
@@ -98,6 +137,108 @@ export default function QuizPage() {
     return (
       <div className="p-6 flex items-center justify-center min-h-[50vh]">
         <p className="text-gray-500">Loading...</p>
+      </div>
+    );
+  }
+
+  // Completed Screen
+  if (quizState === 'completed') {
+    const percentage = Math.round((score / quizWords.length) * 100);
+    const incorrectCount = quizWords.length - score;
+
+    return (
+      <div className="p-6 max-w-2xl mx-auto">
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-primary/10 mb-4">
+            <Trophy className="h-10 w-10 text-primary" />
+          </div>
+          <h1 className="text-3xl font-bold mb-2">Quiz Complete!</h1>
+          <p className="text-gray-600">
+            {selectedMode === 'multiple-choice' ? 'Multiple Choice' : 'Type Answer'} Quiz
+          </p>
+        </div>
+
+        {/* Score Display */}
+        <Card className="mb-6">
+          <CardContent className="pt-6">
+            <div className="text-center mb-6">
+              <div className="text-6xl font-bold text-primary mb-2">
+                {percentage}%
+              </div>
+              <p className="text-gray-600">
+                {score} of {quizWords.length} correct
+              </p>
+            </div>
+
+            {/* Stats Grid */}
+            <div className="grid grid-cols-3 gap-4 text-center">
+              <div className="p-4 bg-green-50 rounded-lg">
+                <CheckCircle className="h-6 w-6 text-green-600 mx-auto mb-2" />
+                <div className="text-2xl font-bold text-green-600">{score}</div>
+                <div className="text-sm text-green-700">Correct</div>
+              </div>
+              <div className="p-4 bg-red-50 rounded-lg">
+                <XCircle className="h-6 w-6 text-red-600 mx-auto mb-2" />
+                <div className="text-2xl font-bold text-red-600">{incorrectCount}</div>
+                <div className="text-sm text-red-700">Incorrect</div>
+              </div>
+              <div className="p-4 bg-blue-50 rounded-lg">
+                <Clock className="h-6 w-6 text-blue-600 mx-auto mb-2" />
+                <div className="text-2xl font-bold text-blue-600">{formatTime(timeTaken)}</div>
+                <div className="text-sm text-blue-700">Time</div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Performance Message */}
+        <Card className="mb-8">
+          <CardContent className="pt-6 text-center">
+            {percentage >= 90 && (
+              <p className="text-lg text-green-600 font-medium">
+                Excellent! You've mastered these words!
+              </p>
+            )}
+            {percentage >= 70 && percentage < 90 && (
+              <p className="text-lg text-blue-600 font-medium">
+                Great job! Keep practicing to improve even more.
+              </p>
+            )}
+            {percentage >= 50 && percentage < 70 && (
+              <p className="text-lg text-amber-600 font-medium">
+                Good effort! A bit more practice will help.
+              </p>
+            )}
+            {percentage < 50 && (
+              <p className="text-lg text-red-600 font-medium">
+                Keep studying! Review the flashcards and try again.
+              </p>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Action Buttons */}
+        <div className="flex flex-col sm:flex-row gap-4">
+          <Button
+            size="lg"
+            className="flex-1"
+            onClick={tryAgain}
+          >
+            <RotateCcw className="mr-2 h-5 w-5" />
+            Try Again
+          </Button>
+          <Button
+            variant="outline"
+            size="lg"
+            className="flex-1"
+            asChild
+          >
+            <Link href="/">
+              <Home className="mr-2 h-5 w-5" />
+              Back to Home
+            </Link>
+          </Button>
+        </div>
       </div>
     );
   }
@@ -215,7 +356,7 @@ export default function QuizPage() {
             Question {currentIndex + 1} of {quizWords.length}
           </span>
           <span className="text-sm font-medium text-primary">
-            {selectedMode === 'multiple-choice' ? 'Multiple Choice' : 'Type Answer'}
+            Score: {score}/{currentIndex + 1}
           </span>
         </div>
         <div className="w-full bg-gray-200 rounded-full h-2">

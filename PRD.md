@@ -228,14 +228,14 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
 **Description:** As a user, I want to complete a full quiz and see my score.
 
 **Acceptance Criteria:**
-- [ ] Track current question number and score during quiz
-- [ ] Progress indicator showing "Question X of Y"
-- [ ] After each answer, automatically advance to next question (1s delay)
-- [ ] After last question, show results: score, percentage, time taken
-- [ ] Save quiz result to quizHistory table
-- [ ] "Try Again" and "Back to Home" buttons
-- [ ] Typecheck passes
-- [ ] Verify full quiz flow works in browser
+- [x] Track current question number and score during quiz
+- [x] Progress indicator showing "Question X of Y"
+- [x] After each answer, automatically advance to next question (1s delay)
+- [x] After last question, show results: score, percentage, time taken
+- [x] Save quiz result to quizHistory table
+- [x] "Try Again" and "Back to Home" buttons
+- [x] Typecheck passes
+- [x] Verify full quiz flow works in browser
 
 ---
 
