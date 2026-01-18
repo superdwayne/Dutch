@@ -166,13 +166,13 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
 **Description:** As a user, I want my responses recorded so the app remembers what I know.
 
 **Acceptance Criteria:**
-- [ ] When user clicks "Know It" or "Still Learning", update progress via SM-2 algorithm
-- [ ] "Know It" = quality 4, "Still Learning" = quality 2
-- [ ] Save review to reviewHistory table
-- [ ] After last card, show session summary: cards reviewed, known count, learning count
-- [ ] "Back to Home" button returns to dashboard
-- [ ] Typecheck passes
-- [ ] Verify progress is persisted (refresh page, check words due count changes)
+- [x] When user clicks "Know It" or "Still Learning", update progress via SM-2 algorithm
+- [x] "Know It" = quality 4, "Still Learning" = quality 2
+- [x] Save review to reviewHistory table
+- [x] After last card, show session summary: cards reviewed, known count, learning count
+- [x] "Back to Home" button returns to dashboard
+- [x] Typecheck passes
+- [x] Verify progress is persisted (refresh page, check words due count changes)
 
 ---
 

@@ -189,6 +189,23 @@
   - Loading state important for async data fetching from IndexedDB
 ---
 
+## Iteration 10 - US-010: Implement learning session completion and progress update
+- What was implemented:
+  - Updated handleResponse function to be async and save progress via SM-2 algorithm
+  - "Know It" button uses quality 4, "Still Learning" uses quality 2
+  - Progress is fetched, updated via calculateNextReview(), and saved via updateProgress()
+  - Review history entry is created with addReviewHistory() for each response
+  - Session summary (already existed from US-009) shows cards reviewed, known count, learning count
+  - Back to Home button already existed from US-009
+- Files changed:
+  - web/src/app/learn/page.tsx - added imports and updated handleResponse to save progress
+- Learnings for future iterations:
+  - The handleResponse function needed to be made async to await database operations
+  - Quality mapping: "Know It" = 4 (correct with some hesitation), "Still Learning" = 2 (incorrect)
+  - Progress is persisted immediately after each card flip, not batched at session end
+  - responseTimeMs is set to 0 for flashcards since we don't track response timing
+---
+
 ## Previous Mobile App Learnings (Reference)
 - NativeWind v4.x only supports Tailwind CSS v3 (not v4)
 - SM-2 algorithm: EF' = EF + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02))

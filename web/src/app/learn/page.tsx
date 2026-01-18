@@ -5,7 +5,8 @@ import Link from 'next/link'
 import { Flashcard } from '@/components/Flashcard'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { getLearningSession } from '@/lib/services/spacedRepetition'
+import { getLearningSession, calculateNextReview } from '@/lib/services/spacedRepetition'
+import { getProgress, updateProgress, addReviewHistory } from '@/lib/services/database'
 import type { Word } from '@/lib/db'
 import { BookOpen, Home, RefreshCw } from 'lucide-react'
 
@@ -40,10 +41,30 @@ export default function LearnPage() {
     setIsFlipped(true)
   }
 
-  const handleResponse = (knew: boolean) => {
+  const handleResponse = async (knew: boolean) => {
     if (!currentWord) return
 
-    // Track response
+    // Determine quality: "Know It" = 4, "Still Learning" = 2
+    const quality = knew ? 4 : 2
+
+    // Get current progress for this word (if any)
+    const currentProgress = await getProgress(currentWord.id)
+
+    // Calculate new progress using SM-2 algorithm
+    const progressUpdate = calculateNextReview(quality, currentProgress)
+
+    // Save progress to database
+    await updateProgress(currentWord.id, progressUpdate)
+
+    // Save review history entry
+    await addReviewHistory({
+      wordId: currentWord.id,
+      correct: knew,
+      responseTimeMs: 0, // We're not tracking response time in flashcards
+      reviewedAt: new Date().toISOString(),
+    })
+
+    // Track response in state for summary
     setResponses((prev) => [...prev, { wordId: currentWord.id, knew }])
 
     // Advance to next card
