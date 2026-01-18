@@ -184,14 +184,14 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
 **Description:** As a user, I want multiple choice quizzes so I can test my vocabulary knowledge.
 
 **Acceptance Criteria:**
-- [ ] Create `src/components/MultipleChoiceQuiz.tsx`
-- [ ] Display Dutch word as question
-- [ ] Show 4 answer options (1 correct + 3 random distractors)
-- [ ] Highlight correct/incorrect on selection (green/red)
-- [ ] Props: `word`, `options`, `onAnswer(correct: boolean)`
-- [ ] Disable options after answer is selected
-- [ ] Typecheck passes
-- [ ] Verify quiz interaction works in browser
+- [x] Create `src/components/MultipleChoiceQuiz.tsx`
+- [x] Display Dutch word as question
+- [x] Show 4 answer options (1 correct + 3 random distractors)
+- [x] Highlight correct/incorrect on selection (green/red)
+- [x] Props: `word`, `options`, `onAnswer(correct: boolean)`
+- [x] Disable options after answer is selected
+- [x] Typecheck passes
+- [x] Verify quiz interaction works in browser
 
 ---
 
