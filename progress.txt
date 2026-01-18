@@ -311,6 +311,50 @@
   - Search icon inside input via absolute positioning with left-3 and pl-10
 ---
 
+## Iteration 16 - US-016: Create Word Detail modal/page
+- What was implemented:
+  - Created src/components/WordDetailModal.tsx as a client component
+  - Uses shadcn/ui Dialog component for modal behavior
+  - Modal shows: Dutch word (title), English translation, category, and Custom badge if applicable
+  - Learning Progress section: ease factor, interval, times reviewed (repetitions), next review date
+  - Review History section: accuracy percentage with progress bar, correct/incorrect counts, last reviewed date
+  - Delete button with confirmation dialog for custom words only
+  - Refreshes word list after deletion
+  - Updated words page to open modal on word click
+- Files changed:
+  - web/src/components/WordDetailModal.tsx - new modal component
+  - web/src/components/ui/dialog.tsx - installed shadcn/ui Dialog
+  - web/src/app/words/page.tsx - integrated modal, added click handlers
+  - web/package.json, web/package-lock.json - added @radix-ui/react-dialog dependency
+- Learnings for future iterations:
+  - Install shadcn/ui Dialog: `npx shadcn@latest add dialog --yes`
+  - Dialog onOpenChange prop handles open/close state changes
+  - Use Promise.all for parallel data fetching (progress + reviewHistory)
+  - Sort review history by date to get latest: sort((a, b) => new Date(b.reviewedAt).getTime() - new Date(a.reviewedAt).getTime())
+  - Two-step delete confirmation pattern: show confirmation message first, then Delete/Cancel buttons
+---
+
+## Iteration 17 - US-017: Build Add Word form
+- What was implemented:
+  - Created /app/words/add/page.tsx for adding custom vocabulary words
+  - Form with Dutch word (required), English translation (required), Category dropdown
+  - Validation: both fields required, checks for duplicate Dutch words (case-insensitive)
+  - Saves to database with isCustom=true
+  - Success message displayed, form clears after 2 seconds
+  - Cancel button redirects back to word list
+  - Added getWordByDutch() helper function in database service
+  - Added "Add Word" button on words list page linking to /words/add
+- Files changed:
+  - web/src/app/words/add/page.tsx - new Add Word page component
+  - web/src/app/words/page.tsx - added Add Word button in header
+  - web/src/lib/services/database.ts - added getWordByDutch() function for duplicate checking
+- Learnings for future iterations:
+  - Dexie equalsIgnoreCase() for case-insensitive queries
+  - Form pattern: use controlled inputs with useState, handle submit with async function
+  - Success state with setTimeout to clear form provides good UX feedback
+  - Native HTML select element works fine for simple dropdowns (no shadcn/ui Select needed)
+---
+
 ## Previous Mobile App Learnings (Reference)
 - NativeWind v4.x only supports Tailwind CSS v3 (not v4)
 - SM-2 algorithm: EF' = EF + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02))
