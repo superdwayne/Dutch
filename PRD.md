@@ -335,15 +335,15 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
 **Description:** As a user, I want to practice pronouncing Dutch words and get feedback.
 
 **Acceptance Criteria:**
-- [ ] Create `/app/pronunciation/page.tsx`
-- [ ] Category filter to select words to practice
-- [ ] Display current word in large text
-- [ ] Show AudioRecorder component
-- [ ] After recording, display score and feedback
-- [ ] Save score to pronunciationScores table
-- [ ] "Next Word" button advances to next word
-- [ ] Typecheck passes
-- [ ] Verify pronunciation flow works in browser
+- [x] Create `/app/pronunciation/page.tsx`
+- [x] Category filter to select words to practice
+- [x] Display current word in large text
+- [x] Show AudioRecorder component
+- [x] After recording, display score and feedback
+- [x] Save score to pronunciationScores table
+- [x] "Next Word" button advances to next word
+- [x] Typecheck passes
+- [x] Verify pronunciation flow works in browser
 
 ---
 

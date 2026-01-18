@@ -1,4 +1,4 @@
-import { db, type Word, type Progress, type ReviewHistory, type Settings, type QuizHistory } from '../db';
+import { db, type Word, type Progress, type ReviewHistory, type Settings, type QuizHistory, type PronunciationScore } from '../db';
 
 // Generate UUID for new records
 function generateId(): string {
@@ -130,4 +130,22 @@ export async function addQuizHistory(
   };
   await db.quizHistory.add(newEntry);
   return id;
+}
+
+// ============ Pronunciation Score Operations ============
+
+export async function addPronunciationScore(
+  entry: Omit<PronunciationScore, 'id'>
+): Promise<string> {
+  const id = generateId();
+  const newEntry: PronunciationScore = {
+    ...entry,
+    id,
+  };
+  await db.pronunciationScores.add(newEntry);
+  return id;
+}
+
+export async function getPronunciationScoresForWord(wordId: string): Promise<PronunciationScore[]> {
+  return db.pronunciationScores.where('wordId').equals(wordId).toArray();
 }
