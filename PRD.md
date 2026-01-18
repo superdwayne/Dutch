@@ -261,13 +261,13 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
 **Description:** As a user, I want to see details about a word including my learning progress.
 
 **Acceptance Criteria:**
-- [ ] Click on word in list opens detail view (modal or `/app/words/[id]/page.tsx`)
-- [ ] Show: Dutch word, English translation, category
-- [ ] Show progress: ease factor, interval, next review date, times reviewed
-- [ ] Show accuracy: correct/incorrect ratio from review history
-- [ ] "Delete" button for custom words only (with confirmation)
-- [ ] Typecheck passes
-- [ ] Verify word detail displays correctly in browser
+- [x] Click on word in list opens detail view (modal or `/app/words/[id]/page.tsx`)
+- [x] Show: Dutch word, English translation, category
+- [x] Show progress: ease factor, interval, next review date, times reviewed
+- [x] Show accuracy: correct/incorrect ratio from review history
+- [x] "Delete" button for custom words only (with confirmation)
+- [x] Typecheck passes
+- [x] Verify word detail displays correctly in browser
 
 ---
 

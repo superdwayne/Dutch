@@ -6,6 +6,7 @@ import { type Word } from '@/lib/db';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 import { Search, Book, Filter } from 'lucide-react';
+import { WordDetailModal } from '@/components/WordDetailModal';
 
 // Categories available in the app
 const CATEGORIES = [
@@ -24,16 +25,33 @@ export default function WordsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('All');
+  const [selectedWord, setSelectedWord] = useState<Word | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   // Load all words on mount
+  const loadWords = async () => {
+    const allWords = await getAllWords();
+    setWords(allWords);
+    setIsLoading(false);
+  };
+
   useEffect(() => {
-    const loadWords = async () => {
-      const allWords = await getAllWords();
-      setWords(allWords);
-      setIsLoading(false);
-    };
     loadWords();
   }, []);
+
+  const handleWordClick = (word: Word) => {
+    setSelectedWord(word);
+    setIsModalOpen(true);
+  };
+
+  const handleModalClose = () => {
+    setIsModalOpen(false);
+    setSelectedWord(null);
+  };
+
+  const handleWordDeleted = () => {
+    loadWords(); // Refresh the list after deletion
+  };
 
   // Filter words based on search query and category
   const filteredWords = useMemo(() => {
@@ -136,6 +154,7 @@ export default function WordsPage() {
             <Card
               key={word.id}
               className="hover:border-primary/50 transition-colors cursor-pointer"
+              onClick={() => handleWordClick(word)}
             >
               <CardContent className="py-4 flex items-center justify-between">
                 <div className="flex-1 min-w-0">
@@ -160,6 +179,14 @@ export default function WordsPage() {
           ))}
         </div>
       )}
+
+      {/* Word Detail Modal */}
+      <WordDetailModal
+        word={selectedWord}
+        isOpen={isModalOpen}
+        onClose={handleModalClose}
+        onWordDeleted={handleWordDeleted}
+      />
     </div>
   );
 }
