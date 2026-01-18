@@ -368,14 +368,14 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
 **Description:** As a user, I want to see all my uploaded audio files in one place.
 
 **Acceptance Criteria:**
-- [ ] Create `/app/audio/page.tsx`
-- [ ] List all recordings from database
-- [ ] Show: title, duration, upload date, transcription status
-- [ ] Click on item navigates to detail/transcript view
-- [ ] "Upload Audio" button links to upload page
-- [ ] Empty state message when no recordings
-- [ ] Typecheck passes
-- [ ] Verify audio list displays in browser
+- [x] Create `/app/audio/page.tsx`
+- [x] List all recordings from database
+- [x] Show: title, duration, upload date, transcription status
+- [x] Click on item navigates to detail/transcript view
+- [x] "Upload Audio" button links to upload page
+- [x] Empty state message when no recordings
+- [x] Typecheck passes
+- [x] Verify audio list displays in browser
 
 ---
 

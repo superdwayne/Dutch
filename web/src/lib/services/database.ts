@@ -1,4 +1,4 @@
-import { db, type Word, type Progress, type ReviewHistory, type Settings, type QuizHistory, type PronunciationScore } from '../db';
+import { db, type Word, type Progress, type ReviewHistory, type Settings, type QuizHistory, type PronunciationScore, type Recording, type Transcript } from '../db';
 
 // Generate UUID for new records
 function generateId(): string {
@@ -148,4 +148,52 @@ export async function addPronunciationScore(
 
 export async function getPronunciationScoresForWord(wordId: string): Promise<PronunciationScore[]> {
   return db.pronunciationScores.where('wordId').equals(wordId).toArray();
+}
+
+// ============ Recording Operations ============
+
+export async function getAllRecordings(): Promise<Recording[]> {
+  return db.recordings.toArray();
+}
+
+export async function getRecordingById(id: string): Promise<Recording | undefined> {
+  return db.recordings.get(id);
+}
+
+export async function addRecording(
+  recording: Omit<Recording, 'id' | 'createdAt'>
+): Promise<string> {
+  const id = generateId();
+  const newRecording: Recording = {
+    ...recording,
+    id,
+    createdAt: new Date().toISOString(),
+  };
+  await db.recordings.add(newRecording);
+  return id;
+}
+
+export async function deleteRecording(id: string): Promise<void> {
+  // Delete associated transcripts
+  await db.transcripts.where('recordingId').equals(id).delete();
+  await db.recordings.delete(id);
+}
+
+// ============ Transcript Operations ============
+
+export async function getTranscriptForRecording(recordingId: string): Promise<Transcript | undefined> {
+  return db.transcripts.where('recordingId').equals(recordingId).first();
+}
+
+export async function addTranscript(
+  transcript: Omit<Transcript, 'id' | 'createdAt'>
+): Promise<string> {
+  const id = generateId();
+  const newTranscript: Transcript = {
+    ...transcript,
+    id,
+    createdAt: new Date().toISOString(),
+  };
+  await db.transcripts.add(newTranscript);
+  return id;
 }
