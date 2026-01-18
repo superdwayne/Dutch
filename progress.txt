@@ -130,6 +130,46 @@
   - pb-20 on main content prevents mobile nav from overlapping
 ---
 
+## Iteration 7 - US-007: Build Home dashboard page
+- What was implemented:
+  - Created responsive Home dashboard at /app/page.tsx
+  - Welcome message with current date (formatted as "Sunday, January 18, 2026")
+  - Four stats cards: Words Learned, Due for Review, Current Streak, Overall Accuracy
+  - Quick action buttons: Start Learning, Take Quiz, Browse Words
+  - All data fetched from IndexedDB via db instance
+  - Streak calculation: counts consecutive days with reviews ending at today/yesterday
+  - Loading state while data is fetching
+- Files changed:
+  - web/src/app/page.tsx - complete Home dashboard component
+  - web/src/components/ui/card.tsx - shadcn/ui Card component (installed)
+  - web/src/components/ui/button.tsx - shadcn/ui Button component (installed)
+  - web/package.json - updated dependencies
+- Learnings for future iterations:
+  - Install shadcn/ui components as needed: `npx shadcn@latest add card button --yes`
+  - Use db instance directly in client components for IndexedDB access
+  - Cards use CardHeader, CardTitle, CardContent pattern from shadcn/ui
+  - Button asChild pattern allows Link to be styled as Button
+  - toDateString() useful for comparing dates without time component
+---
+
+## Iteration 8 - US-008: Create Flashcard component with flip animation
+- What was implemented:
+  - Created src/components/Flashcard.tsx as a client component
+  - Card shows Dutch word on front, English translation on back
+  - 3D flip animation using CSS transforms (rotateY 180deg)
+  - Consistent styling: rounded-xl, shadow-lg, indigo accent border on back
+  - Props interface: dutch, english, onFlip callback
+  - Uses useState for flip state management
+- Files changed:
+  - web/src/components/Flashcard.tsx - new Flashcard component
+- Learnings for future iterations:
+  - CSS 3D transforms need `transform-style: preserve-3d` on parent
+  - `backface-visibility: hidden` on both faces prevents seeing through
+  - Back face needs `transform: rotateY(180deg)` applied directly
+  - Inline styles needed alongside Tailwind for complex 3D transforms
+  - cn() utility from shadcn helps merge Tailwind classes
+---
+
 ## Previous Mobile App Learnings (Reference)
 - NativeWind v4.x only supports Tailwind CSS v3 (not v4)
 - SM-2 algorithm: EF' = EF + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02))
