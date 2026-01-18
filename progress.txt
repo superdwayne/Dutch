@@ -266,6 +266,51 @@
   - Quiz state machine: 'setup' | 'playing' covers basic flow (US-014 will add 'completed')
 ---
 
+## Iteration 14 - US-014: Implement quiz session flow and scoring
+- What was implemented:
+  - Added score tracking state that increments on correct answers
+  - Live score display during quiz ("Score: X/Y" in progress header)
+  - Added 'completed' state to QuizState type for results screen
+  - Quiz completion screen showing:
+    - Trophy icon with "Quiz Complete!" heading
+    - Large percentage score display with correct/total count
+    - Stats grid: correct (green), incorrect (red), time taken (blue)
+    - Performance message based on score percentage (90%+, 70-89%, 50-69%, <50%)
+  - Time tracking: startTime on quiz start, timeTaken calculated on completion
+  - Quiz result saved to quizHistory table via addQuizHistory service function
+  - Try Again button restarts quiz, Back to Home button navigates to /
+  - Used useRef to prevent duplicate saves when component re-renders
+- Files changed:
+  - web/src/app/quiz/page.tsx - added score, time tracking, completed state, and results UI
+  - web/src/lib/services/database.ts - added addQuizHistory function
+- Learnings for future iterations:
+  - Use useRef with hasSavedResult.current pattern to prevent duplicate async saves in useEffect
+  - formatTime helper for displaying seconds as "Xm Ys" or "Xs" format
+  - Reset hasSavedResult.current = false in startQuiz to allow new saves on retry
+  - Lucide icons: Trophy, RotateCcw, CheckCircle, XCircle, Clock for results UI
+---
+
+## Iteration 15 - US-015: Build Word List page with search and filtering
+- What was implemented:
+  - Created /app/words/page.tsx as a client component
+  - Displays scrollable list of all words (Dutch - English) sorted alphabetically
+  - Search input with Search icon filters words by Dutch or English text
+  - Category filter as horizontal pill buttons: All, Common Words, Food & Drink, Travel, Numbers, Greetings & Phrases
+  - Word count displayed with contextual text ("X words in Category matching 'query'")
+  - Each word card shows Dutch word, English translation, category tag, and Custom badge if applicable
+  - Cards have hover state indicating they're clickable (for future word detail feature)
+  - Empty state message when no words match search or filter
+  - useMemo for efficient filtering without re-renders
+- Files changed:
+  - web/src/app/words/page.tsx - new Word List page component
+  - web/src/components/ui/input.tsx - installed shadcn/ui Input component
+- Learnings for future iterations:
+  - useMemo is ideal for computed/filtered lists that depend on state
+  - Category filter as pill buttons works better than dropdown for small number of options
+  - localeCompare() for proper alphabetical sorting
+  - Search icon inside input via absolute positioning with left-3 and pl-10
+---
+
 ## Previous Mobile App Learnings (Reference)
 - NativeWind v4.x only supports Tailwind CSS v3 (not v4)
 - SM-2 algorithm: EF' = EF + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02))

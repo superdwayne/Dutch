@@ -247,13 +247,13 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
 **Description:** As a user, I want to browse all vocabulary so I can see what words are available.
 
 **Acceptance Criteria:**
-- [ ] Create `/app/words/page.tsx`
-- [ ] Display scrollable list of all words (Dutch - English)
-- [ ] Search input filters words by Dutch or English text
-- [ ] Category filter dropdown: All, Common Words, Food & Drink, Travel, Numbers, Greetings
-- [ ] Show word count for current filter
-- [ ] Typecheck passes
-- [ ] Verify search and filter work in browser
+- [x] Create `/app/words/page.tsx`
+- [x] Display scrollable list of all words (Dutch - English)
+- [x] Search input filters words by Dutch or English text
+- [x] Category filter dropdown: All, Common Words, Food & Drink, Travel, Numbers, Greetings
+- [x] Show word count for current filter
+- [x] Typecheck passes
+- [x] Verify search and filter work in browser
 
 ---
 
