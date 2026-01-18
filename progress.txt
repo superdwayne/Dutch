@@ -170,6 +170,25 @@
   - cn() utility from shadcn helps merge Tailwind classes
 ---
 
+## Iteration 9 - US-009: Build Learn page with flashcard session
+- What was implemented:
+  - Created /app/learn/page.tsx as a client component
+  - Loads session of up to 20 words using getLearningSession(20, 5)
+  - Displays card progress: "Card X of Y" with animated progress bar
+  - Shows Flashcard component for current word
+  - After flip, shows "Know It" (green) and "Still Learning" (orange) buttons
+  - Tracks responses in state array, advances to next card on button click
+  - Shows "No Words to Learn" message if session is empty
+  - Shows session summary at end with "Learn More" and "Back to Home" buttons
+- Files changed:
+  - web/src/app/learn/page.tsx - new Learn page component
+- Learnings for future iterations:
+  - Use onFlip callback from Flashcard to control isFlipped state in parent
+  - Session completion state: track currentIndex >= words.length
+  - Response buttons should only appear after card is flipped
+  - Loading state important for async data fetching from IndexedDB
+---
+
 ## Previous Mobile App Learnings (Reference)
 - NativeWind v4.x only supports Tailwind CSS v3 (not v4)
 - SM-2 algorithm: EF' = EF + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02))

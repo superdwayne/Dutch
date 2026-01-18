@@ -3,6 +3,7 @@ set -e
 
 MAX=${1:-10}
 SLEEP=${2:-2}
+MAX_RETRIES=3
 
 echo "Starting Ralph - Max $MAX iterations"
 echo ""
@@ -12,7 +13,12 @@ for ((i=1; i<=$MAX; i++)); do
     echo "  Iteration $i of $MAX"
     echo "==========================================="
 
-    result=$(claude --dangerously-skip-permissions -p "You are Ralph, an autonomous coding agent. Do exactly ONE task per iteration.
+    # Retry loop for transient API errors
+    retry_count=0
+    result=""
+    while [ $retry_count -lt $MAX_RETRIES ]; do
+        set +e  # Temporarily disable exit-on-error for retry logic
+        result=$(claude --dangerously-skip-permissions -p "You are Ralph, an autonomous coding agent. Do exactly ONE task per iteration.
 
 ## Steps
 
@@ -57,7 +63,26 @@ If you discover a reusable pattern that future work should know about:
 
 After completing your task, check PRD.md:
 - If ALL tasks are [x], output exactly: <promise>COMPLETE</promise>
-- If tasks remain [ ], just end your response (next iteration will continue)")
+- If tasks remain [ ], just end your response (next iteration will continue)" 2>&1)
+        exit_code=$?
+        set -e  # Re-enable exit-on-error
+        
+        if [ $exit_code -eq 0 ]; then
+            break
+        fi
+
+        retry_count=$((retry_count + 1))
+        if [ $retry_count -lt $MAX_RETRIES ]; then
+            echo "⚠️  API error (exit code $exit_code), retrying in 5 seconds... (attempt $((retry_count + 1))/$MAX_RETRIES)"
+            sleep 5
+        fi
+    done
+
+    if [ $retry_count -eq $MAX_RETRIES ]; then
+        echo "❌ Failed after $MAX_RETRIES retries, skipping to next iteration..."
+        sleep $SLEEP
+        continue
+    fi
 
     echo "$result"
     echo ""

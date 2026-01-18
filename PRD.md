@@ -151,14 +151,14 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
 **Description:** As a user, I want to study vocabulary with flashcards so I can learn new words and review due words.
 
 **Acceptance Criteria:**
-- [ ] Create `/app/learn/page.tsx`
-- [ ] Load session of up to 20 words (mix of due reviews + new words)
-- [ ] Display current card number and total (e.g., "Card 3 of 20")
-- [ ] Show Flashcard component for current word
-- [ ] After flip, show "Know It" and "Still Learning" buttons
-- [ ] Track responses and advance to next card
-- [ ] Typecheck passes
-- [ ] Verify flashcard session works in browser
+- [x] Create `/app/learn/page.tsx`
+- [x] Load session of up to 20 words (mix of due reviews + new words)
+- [x] Display current card number and total (e.g., "Card 3 of 20")
+- [x] Show Flashcard component for current word
+- [x] After flip, show "Know It" and "Still Learning" buttons
+- [x] Track responses and advance to next card
+- [x] Typecheck passes
+- [x] Verify flashcard session works in browser
 
 ---
 
