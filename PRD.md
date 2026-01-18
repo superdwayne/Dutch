@@ -199,14 +199,14 @@ The app helps English speakers learn Dutch vocabulary through spaced repetition 
 **Description:** As a user, I want to type answers so I can practice active recall.
 
 **Acceptance Criteria:**
-- [ ] Create `src/components/TypeAnswerQuiz.tsx`
-- [ ] Display Dutch word, user types English translation
-- [ ] Submit with Enter key or Submit button
-- [ ] Show correct/incorrect feedback with the right answer
-- [ ] Case-insensitive comparison, trim whitespace
-- [ ] Props: `word`, `onAnswer(correct: boolean)`
-- [ ] Typecheck passes
-- [ ] Verify type-answer works in browser
+- [x] Create `src/components/TypeAnswerQuiz.tsx`
+- [x] Display Dutch word, user types English translation
+- [x] Submit with Enter key or Submit button
+- [x] Show correct/incorrect feedback with the right answer
+- [x] Case-insensitive comparison, trim whitespace
+- [x] Props: `word`, `onAnswer(correct: boolean)`
+- [x] Typecheck passes
+- [x] Verify type-answer works in browser
 
 ---
 

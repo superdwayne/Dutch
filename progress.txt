@@ -226,6 +226,27 @@
   - hasAnswered state prevents multiple selections
 ---
 
+## Iteration 12 - US-012: Create TypeAnswerQuiz component
+- What was implemented:
+  - Created src/components/TypeAnswerQuiz.tsx as a client component
+  - Displays Dutch word with prompt "Type the English translation"
+  - Input field for typing answer, auto-focuses on load
+  - Submit with Enter key or Submit button
+  - Case-insensitive comparison with trimmed whitespace
+  - Shows correct/incorrect feedback with green/red borders and text
+  - Disabled input and hidden submit button after answer is submitted
+  - Props interface: word (with dutch/english), onAnswer callback
+  - Updated quiz test page with mode toggle between Multiple Choice and Type Answer
+- Files changed:
+  - web/src/components/TypeAnswerQuiz.tsx - new quiz component
+  - web/src/app/quiz/page.tsx - updated to test both quiz types with mode toggle
+- Learnings for future iterations:
+  - Use FormEvent for form onSubmit, KeyboardEvent for input onKeyDown
+  - Input autoFocus attribute helps UX for typing-focused components
+  - cn() utility for conditional styling based on answer state (correct/incorrect)
+  - Build command verifies both typecheck and component rendering work
+---
+
 ## Previous Mobile App Learnings (Reference)
 - NativeWind v4.x only supports Tailwind CSS v3 (not v4)
 - SM-2 algorithm: EF' = EF + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02))
